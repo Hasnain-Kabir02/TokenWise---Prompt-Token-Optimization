@@ -1,0 +1,6 @@
+{
+  "name": "TokenWise - AI Prompt & Token Optimization Platform",
+  "description": "Optimize prompts and context for Claude, ChatGPT, Gemini, and DeepSeek. Reduce token usage, compress context, and optimize AI cost efficiency while preserving quality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

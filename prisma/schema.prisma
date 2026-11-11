@@ -1,0 +1,180 @@
+// Prisma schema for TokenWise
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AIModel {
+  CLAUDE
+  CHATGPT
+  GEMINI
+  DEEPSEEK
+  ALL
+}
+
+enum OptimizationMode {
+  LEAN
+  BALANCED
+  QUALITY_FIRST
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  prompts       Prompt[]
+  savedPrompts  SavedPrompt[]
+  tokenUsages   TokenUsage[]
+  settings      UserSettings?
+
+  @@map("users")
+}
+
+model UserSettings {
+  id                   String           @id @default(cuid())
+  userId               String           @unique
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                String           @default("system")
+  defaultModel         AIModel          @default(CLAUDE)
+  defaultMode          OptimizationMode @default(BALANCED)
+  preserveTone         Boolean          @default(true)
+  preserveExamples     Boolean          @default(true)
+  preserveConstraints  Boolean          @default(true)
+  preserveOutputFormat Boolean          @default(true)
+  autoSaveHistory      Boolean          @default(true)
+  apiKeyGemini         String?
+  apiKeyOpenAI         String?
+  apiKeyAnthropic      String?
+  apiKeyDeepSeek       String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@map("user_settings")
+}
+
+model Category {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  description String?
+  icon        String?
+  templates   PromptTemplate[]
+  createdAt   DateTime         @default(now())
+
+  @@map("categories")
+}
+
+model PromptTemplate {
+  id              String    @id @default(cuid())
+  title           String
+  description     String
+  content         String    @db.Text
+  optimizedPrompt String?   @db.Text
+  categoryId      String
+  category        Category  @relation(fields: [categoryId], references: [id])
+  targetModel     AIModel   @default(ALL)
+  tokenCount      Int       @default(0)
+  optimizedTokens Int       @default(0)
+  efficiencyScore Int       @default(90)
+  isFeatured      Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("prompt_templates")
+}
+
+model Prompt {
+  id            String               @id @default(cuid())
+  title         String
+  content       String               @db.Text
+  targetModel   AIModel              @default(CLAUDE)
+  userId        String?
+  user          User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  optimizations OptimizationResult[]
+  versions      PromptVersion[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@map("prompts")
+}
+
+model PromptVersion {
+  id        String   @id @default(cuid())
+  promptId  String
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  version   Int
+  content   String   @db.Text
+  tokens    Int
+  createdAt DateTime @default(now())
+
+  @@map("prompt_versions")
+}
+
+model OptimizationResult {
+  id                   String           @id @default(cuid())
+  promptId             String?
+  prompt               Prompt?          @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  originalPrompt       String           @db.Text
+  optimizedPrompt      String           @db.Text
+  targetModel          AIModel
+  mode                 OptimizationMode
+  originalTokens       Int
+  optimizedTokens      Int
+  tokensSaved          Int
+  reductionPercent     Float
+  estimatedCostSaving  Float            @default(0)
+  qualityScore         Int              @default(90)
+  preservationScore    Int              @default(95)
+  clarityScore         Int              @default(90)
+  modelScore           Int              @default(90)
+  reasoning            Json?
+  diffJson             Json?
+  providerMethod       String           @default("deterministic") // deterministic | ai | demo
+  createdAt            DateTime         @default(now())
+
+  @@map("optimization_results")
+}
+
+model SavedPrompt {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  content    String   @db.Text
+  tags       String[]
+  model      AIModel  @default(ALL)
+  tokens     Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("saved_prompts")
+}
+
+model TokenUsage {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // optimize, generate, compress, compare
+  model      AIModel
+  inputTokens Int
+  outputTokens Int
+  tokensSaved Int      @default(0)
+  costEstimate Float   @default(0)
+  createdAt  DateTime @default(now())
+
+  @@map("token_usages")
+}
