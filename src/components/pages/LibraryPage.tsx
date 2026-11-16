@@ -141,17 +141,17 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onUsePrompt }) => {
                 </div>
 
                 {/* Token Comparison Tag */}
-                <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800/80 font-mono text-xs flex items-center justify-between">
-                  <span className="text-zinc-400 line-through text-[11px]">{t.tokenCount} tok</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800/80 font-mono text-xs flex items-center justify-between">
+                  <span className="text-slate-500 dark:text-zinc-400 line-through text-[11px]">{t.tokenCount} tok</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold">
                     {t.optimizedTokens} tokens (opt)
                   </span>
                 </div>
 
                 {/* Tags */}
-                <div className="flex flex-wrap gap-1 text-[10px] text-zinc-400">
+                <div className="flex flex-wrap gap-1 text-[10px] text-slate-600 dark:text-zinc-400">
                   {t.tags.map(tag => (
-                    <span key={tag} className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">
+                    <span key={tag} className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800">
                       #{tag}
                     </span>
                   ))}

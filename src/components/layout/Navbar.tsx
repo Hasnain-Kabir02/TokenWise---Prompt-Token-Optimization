@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Zap,
   Sliders,
@@ -10,13 +10,16 @@ import {
   BookOpen,
   BarChart3,
   Settings,
-  CreditCard,
+  HelpCircle,
   Sun,
   Moon,
+  Monitor,
   Menu,
   X,
-  Gauge
+  Gauge,
+  Check
 } from 'lucide-react';
+import { ThemePreference } from '../../lib/theme.ts';
 
 export type NavTab =
   | 'home'
@@ -29,25 +32,40 @@ export type NavTab =
   | 'costs'
   | 'library'
   | 'analytics'
-  | 'settings'
-  | 'pricing';
+  | 'settings';
 
 interface NavbarProps {
   currentTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
-  isDark: boolean;
-  onToggleTheme: () => void;
+  onNavigateHowItWorks: () => void;
+  themePreference: ThemePreference;
+  resolvedTheme: 'light' | 'dark';
+  onChangeTheme: (pref: ThemePreference) => void;
   isAiAvailable?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   onSelectTab,
-  isDark,
-  onToggleTheme,
+  onNavigateHowItWorks,
+  themePreference,
+  resolvedTheme,
+  onChangeTheme,
   isAiAvailable = false,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const navItems = [
     { id: 'dashboard' as NavTab, label: 'Dashboard', icon: Gauge },
@@ -62,27 +80,30 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'settings' as NavTab, label: 'Settings', icon: Settings },
   ];
 
+  const themeOptions: { id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'light', label: 'Light', icon: Sun },
+    { id: 'dark', label: 'Dark', icon: Moon },
+    { id: 'system', label: 'System', icon: Monitor },
+  ];
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-7">
             <button
               onClick={() => onSelectTab('home')}
               className="flex items-center gap-2.5 text-left group focus:outline-none"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-md shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shadow-sm group-hover:bg-emerald-500 transition-colors">
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-1.5">
+                <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
                   TokenWise
-                  <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    SaaS
-                  </span>
                 </span>
-                <span className="text-[11px] block text-zinc-500 dark:text-zinc-400 font-medium leading-none">
+                <span className="text-[11px] block text-slate-500 dark:text-zinc-400 font-medium leading-none">
                   Prompt & Token Optimizer
                 </span>
               </div>
@@ -99,10 +120,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onClick={() => onSelectTab(item.id)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       isActive
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm'
+                        ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
                         : item.highlight
-                        ? 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                        ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -114,39 +135,80 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Side actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {/* Status indicator */}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 text-zinc-600 dark:text-zinc-400">
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/60 text-slate-600 dark:text-zinc-400">
               <span className={`w-2 h-2 rounded-full ${isAiAvailable ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'}`} />
               <span>{isAiAvailable ? 'Gemini AI' : 'Rule Engine (Demo)'}</span>
             </div>
 
-            {/* Pricing quick link */}
+            {/* How It Works quick link */}
             <button
-              onClick={() => onSelectTab('pricing')}
-              className={`hidden md:flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                currentTab === 'pricing'
-                  ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-              }`}
+              onClick={onNavigateHowItWorks}
+              className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
             >
-              <CreditCard className="w-3.5 h-3.5" />
-              <span>Pricing</span>
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How It Works</span>
             </button>
 
-            {/* Dark / Light Mode Toggle */}
-            <button
-              onClick={onToggleTheme}
-              aria-label="Toggle theme"
-              className="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-zinc-600" />}
-            </button>
+            {/* Theme Switcher Dropdown (Light / Dark / System) */}
+            <div className="relative" ref={themeMenuRef}>
+              <button
+                type="button"
+                onClick={() => setThemeMenuOpen(prev => !prev)}
+                aria-label="Theme switcher"
+                aria-expanded={themeMenuOpen}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium transition-colors"
+              >
+                {themePreference === 'system' ? (
+                  <Monitor className="w-3.5 h-3.5 text-slate-600 dark:text-zinc-400" />
+                ) : resolvedTheme === 'dark' ? (
+                  <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                ) : (
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                )}
+                <span className="hidden sm:inline capitalize">{themePreference}</span>
+              </button>
+
+              {themeMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-36 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg py-1 z-50"
+                >
+                  {themeOptions.map(opt => {
+                    const Icon = opt.icon;
+                    const active = themePreference === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        role="menuitem"
+                        type="button"
+                        onClick={() => {
+                          onChangeTheme(opt.id);
+                          setThemeMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100'
+                            : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <Icon className="w-3.5 h-3.5" />
+                          <span>{opt.label}</span>
+                        </span>
+                        {active && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Optimize CTA button */}
             <button
               onClick={() => onSelectTab('optimize')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-all shadow-emerald-600/20 active:scale-95"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
             >
               <Zap className="w-3.5 h-3.5 fill-current" />
               <span>Optimize Prompt</span>
@@ -155,7 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="xl:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
               aria-label="Open navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -165,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile menu dropdown */}
         {mobileMenuOpen && (
-          <div className="xl:hidden py-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-3 gap-1">
+          <div className="xl:hidden py-3 border-t border-slate-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-3 gap-1">
             {navItems.map(item => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -178,8 +240,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
                     isActive
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                      : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -189,13 +251,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
             <button
               onClick={() => {
-                onSelectTab('pricing');
+                onNavigateHowItWorks();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
             >
-              <CreditCard className="w-4 h-4 shrink-0" />
-              <span>Pricing</span>
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              <span>How It Works</span>
             </button>
           </div>
         )}

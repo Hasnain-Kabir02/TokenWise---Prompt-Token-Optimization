@@ -161,31 +161,31 @@ export const CostCalculatorPage: React.FC = () => {
         {calculation && (
           <div className="lg:col-span-2 space-y-6">
             {/* Primary Result Banner */}
-            <div className="p-6 rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/10 via-cyan-500/5 to-transparent space-y-4">
+            <div className="p-6 rounded-2xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50/60 dark:bg-emerald-500/10 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 block">
                     Projected Monthly Spend ({calculation.selectedModelBreakdown.modelName})
                   </span>
                   <div className="flex items-baseline gap-3 mt-1">
-                    <span className="text-3xl sm:text-4xl font-extrabold font-mono text-zinc-900 dark:text-zinc-50">
+                    <span className="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 dark:text-zinc-50">
                       ${calculation.selectedModelBreakdown.monthlyTotalCost.toLocaleString()}
                     </span>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">
                       (${calculation.selectedModelBreakdown.costPerRequest} / call)
                     </span>
                   </div>
                 </div>
 
                 {/* Savings with TokenWise */}
-                <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-500/30 text-right">
-                  <span className="text-[10px] uppercase font-bold text-zinc-400 block">
+                <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-500/30 text-right">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-zinc-400 block">
                     With TokenWise (~45% input cut)
                   </span>
-                  <span className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400 block">
+                  <span className="text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 block">
                     Save ${calculation.selectedModelBreakdown.monthlySavings.toLocaleString()} / mo
                   </span>
-                  <span className="text-[10px] text-zinc-500">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400">
                     New total: ${calculation.selectedModelBreakdown.optimizedMonthlyCost.toLocaleString()}
                   </span>
                 </div>
@@ -216,11 +216,11 @@ export const CostCalculatorPage: React.FC = () => {
 
             {/* Compare All 4 Models Side-by-Side (Section 18) */}
             <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-sm">
-              <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+              <div className="px-5 py-3 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
                   Cost Breakdown Across All Models
                 </span>
-                <span className="text-xs text-zinc-400">
+                <span className="text-xs text-slate-500 dark:text-zinc-400">
                   {(requestsPerDay * daysPerMonth).toLocaleString()} requests/month
                 </span>
               </div>

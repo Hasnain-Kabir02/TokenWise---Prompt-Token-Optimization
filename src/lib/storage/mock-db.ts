@@ -6,7 +6,7 @@ class Store {
   public history: OptimizationResultData[] = [];
   public savedPrompts: SavedPromptItem[] = [];
   public userSettings = {
-    theme: 'dark',
+    theme: 'system',
     defaultModel: 'claude',
     defaultMode: 'balanced',
     preserveTone: true,

@@ -286,11 +286,11 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
                 onKeyDown={handleKeyDown}
                 rows={10}
                 placeholder="Paste your prompt here..."
-                className="w-full p-3.5 text-xs font-mono leading-relaxed rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y"
+                className="w-full p-3.5 text-xs font-mono leading-relaxed rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-200 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y"
               />
             </div>
-            <p className="text-[11px] text-zinc-400 flex items-center justify-between">
-              <span>Press <kbd className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 font-mono text-[10px]">Cmd / Ctrl + Enter</kbd> to optimize</span>
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 flex items-center justify-between">
+              <span>Press <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-mono text-[10px]">Cmd / Ctrl + Enter</kbd> to optimize</span>
               <button
                 type="button"
                 onClick={() => setPrompt('')}
@@ -402,18 +402,18 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
         <div className="space-y-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 p-5 shadow-sm min-h-[500px] flex flex-col justify-between">
           {result ? (
             <div className="space-y-5">
-              {/* Savings Header Banner (Section 6) */}
-              <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-cyan-500/10 to-transparent border border-emerald-500/20 flex flex-wrap items-center justify-between gap-3">
+              {/* Savings Header Banner */}
+              <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                     Token Efficiency Score
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-extrabold text-zinc-900 dark:text-zinc-50 font-mono">
+                    <span className="text-3xl font-extrabold text-slate-900 dark:text-zinc-50 font-mono">
                       {result.overallScore}
-                      <span className="text-lg font-normal text-zinc-400">/100</span>
+                      <span className="text-lg font-normal text-slate-500 dark:text-zinc-400">/100</span>
                     </span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
                       {result.reductionPercentage}% reduction
                     </span>
                   </div>
@@ -422,15 +422,15 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
                 {/* Tokens Comparison Stats */}
                 <div className="flex items-center gap-4 text-xs font-mono">
                   <div className="text-right">
-                    <span className="text-zinc-400 block text-[10px] uppercase">Original</span>
-                    <span className="font-bold text-zinc-600 dark:text-zinc-400 line-through">
+                    <span className="text-slate-500 dark:text-zinc-400 block text-[10px] uppercase">Original</span>
+                    <span className="font-bold text-slate-600 dark:text-zinc-400 line-through">
                       {result.originalTokens}
                     </span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-emerald-500" />
+                  <ArrowRight className="w-4 h-4 text-emerald-600 dark:text-emerald-500" />
                   <div>
-                    <span className="text-zinc-400 block text-[10px] uppercase">Optimized</span>
-                    <span className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-slate-500 dark:text-zinc-400 block text-[10px] uppercase">Optimized</span>
+                    <span className="text-base font-bold text-emerald-700 dark:text-emerald-400">
                       {result.optimizedTokens}
                     </span>
                   </div>
@@ -478,14 +478,14 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/60 dark:border-zinc-800">
-                  <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-zinc-950/60 border border-slate-200 dark:border-zinc-800">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
                     <span>Cost Delta</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       -${result.estimatedCostSaving}
                     </span>
                   </div>
-                  <span className="text-[10px] text-zinc-400 block mt-1">per 10k runs</span>
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 block mt-1">per 10k runs</span>
                 </div>
               </div>
 
