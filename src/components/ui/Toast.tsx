@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
-    }, 4000);
+    }, 3600);
   }, []);
 
   const removeToast = (id: string) => {
@@ -32,30 +32,41 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md pointer-events-none">
+      <div
+        aria-live="polite"
+        className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
+      >
         {toasts.map(t => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium border backdrop-blur-md transition-all ${
+            role="status"
+            className={`tw-enter pointer-events-auto flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium border shadow-md bg-[var(--bg-surface)] ${
               t.type === 'success'
-                ? 'bg-white border-emerald-200 text-emerald-900 dark:bg-emerald-950/90 dark:border-emerald-500/30 dark:text-emerald-200'
+                ? 'border-[var(--accent-border)] text-[var(--text-primary)]'
                 : t.type === 'error'
-                ? 'bg-white border-rose-200 text-rose-900 dark:bg-rose-950/90 dark:border-rose-500/30 dark:text-rose-200'
-                : 'bg-white border-slate-200 text-slate-900 dark:bg-zinc-900/90 dark:border-zinc-700 dark:text-zinc-100'
+                ? 'border-[var(--danger-border)] text-[var(--danger-text)]'
+                : 'border-[var(--border-strong)] text-[var(--text-primary)]'
             }`}
           >
             <div className="flex items-center gap-2.5">
-              {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
-              {t.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />}
-              {t.type === 'info' && <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
+              {t.type === 'success' && (
+                <CheckCircle2 className="w-4 h-4 text-[var(--accent)] shrink-0" strokeWidth={1.75} />
+              )}
+              {t.type === 'error' && (
+                <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" strokeWidth={1.75} />
+              )}
+              {t.type === 'info' && (
+                <Info className="w-4 h-4 text-[var(--text-secondary)] shrink-0" strokeWidth={1.75} />
+              )}
               <span>{t.message}</span>
             </div>
             <button
+              type="button"
               onClick={() => removeToast(t.id)}
               aria-label="Dismiss notification"
-              className="text-slate-400 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200 p-0.5 rounded"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-0.5 rounded transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
           </div>
         ))}

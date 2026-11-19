@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { Navbar, NavTab } from './components/layout/Navbar.tsx';
+import React, { useState } from 'react';
+import { Navbar, WorkspaceSidebar, NavTab } from './components/layout/Navbar.tsx';
 import { Footer } from './components/layout/Footer.tsx';
 import { ToastProvider } from './components/ui/Toast.tsx';
 import { HomePage } from './components/pages/HomePage.tsx';
@@ -23,24 +23,13 @@ import { useTheme } from './lib/theme.ts';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavTab>('home');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { themePreference, resolvedTheme, isDark, setThemePreference } = useTheme();
-  const [isAiAvailable, setIsAiAvailable] = useState<boolean>(false);
 
   // Cross-page state transfers
   const [optimizerPrompt, setOptimizerPrompt] = useState<string>('');
   const [comparePrompt, setComparePrompt] = useState<string>('');
   const [compareModel, setCompareModel] = useState<AIModel>('claude');
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then(r => r.json())
-      .then(d => {
-        if (d && d.aiProviderAvailable) {
-          setIsAiAvailable(true);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleLoadPromptInOptimizer = (promptText: string) => {
     setOptimizerPrompt(promptText);
@@ -68,81 +57,93 @@ export default function App() {
     }, 60);
   };
 
+  const isHome = currentTab === 'home';
+
   return (
     <ToastProvider>
-      <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-zinc-950 text-[#0F172A] dark:text-zinc-100 transition-colors selection:bg-emerald-600 selection:text-white">
-        {/* Navigation Bar */}
-        <Navbar
-          currentTab={currentTab}
-          onSelectTab={setCurrentTab}
-          onNavigateHowItWorks={handleNavigateHowItWorks}
-          themePreference={themePreference}
-          resolvedTheme={resolvedTheme}
-          onChangeTheme={setThemePreference}
-          isAiAvailable={isAiAvailable}
-        />
-
-        {/* Main Content Area */}
-        <main className="flex-1">
-          {currentTab === 'home' && (
-            <HomePage
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-emerald-600 selection:text-white">
+        {isHome ? (
+          <div className="min-h-screen flex flex-col">
+            <Navbar
+              currentTab={currentTab}
               onSelectTab={setCurrentTab}
-              onLoadPromptInOptimizer={handleLoadPromptInOptimizer}
-            />
-          )}
-
-          {currentTab === 'dashboard' && (
-            <DashboardPage
-              onSelectTab={setCurrentTab}
-              isDark={isDark}
-            />
-          )}
-
-          {currentTab === 'optimize' && (
-            <OptimizePage
-              initialPrompt={optimizerPrompt}
-              onNavigateToCompare={handleNavigateToCompare}
-            />
-          )}
-
-          {currentTab === 'generate' && (
-            <GeneratePage
-              onSendToOptimizer={(prompt) => {
-                setOptimizerPrompt(prompt);
-                setCurrentTab('optimize');
-              }}
-            />
-          )}
-
-          {currentTab === 'compress' && <CompressPage />}
-
-          {currentTab === 'compare' && (
-            <ComparePage
-              initialPrompt={comparePrompt || optimizerPrompt}
-              initialModel={compareModel}
-            />
-          )}
-
-          {currentTab === 'calculator' && <CalculatorPage />}
-
-          {currentTab === 'costs' && <CostCalculatorPage />}
-
-          {currentTab === 'library' && (
-            <LibraryPage onUsePrompt={handleUsePromptFromLibrary} />
-          )}
-
-          {currentTab === 'analytics' && <AnalyticsPage isDark={isDark} />}
-
-          {currentTab === 'settings' && (
-            <SettingsPage
+              onNavigateHowItWorks={handleNavigateHowItWorks}
               themePreference={themePreference}
+              resolvedTheme={resolvedTheme}
               onChangeTheme={setThemePreference}
             />
-          )}
-        </main>
+            <main className="flex-1">
+              <HomePage
+                onSelectTab={setCurrentTab}
+                onLoadPromptInOptimizer={handleLoadPromptInOptimizer}
+              />
+            </main>
+            <Footer onSelectTab={setCurrentTab} />
+          </div>
+        ) : (
+          <div className="min-h-screen flex">
+            <WorkspaceSidebar
+              currentTab={currentTab}
+              onSelectTab={setCurrentTab}
+              mobileOpen={mobileSidebarOpen}
+              onCloseMobile={() => setMobileSidebarOpen(false)}
+            />
 
-        {/* Global Footer */}
-        <Footer onSelectTab={setCurrentTab} />
+            <div className="flex-1 min-w-0 flex flex-col">
+              <Navbar
+                currentTab={currentTab}
+                onSelectTab={setCurrentTab}
+                onNavigateHowItWorks={handleNavigateHowItWorks}
+                themePreference={themePreference}
+                resolvedTheme={resolvedTheme}
+                onChangeTheme={setThemePreference}
+                mobileMenuOpen={mobileSidebarOpen}
+                onToggleMobileMenu={() => setMobileSidebarOpen(prev => !prev)}
+              />
+
+              <main className="flex-1">
+                {currentTab === 'dashboard' && (
+                  <DashboardPage onSelectTab={setCurrentTab} isDark={isDark} />
+                )}
+                {currentTab === 'optimize' && (
+                  <OptimizePage
+                    initialPrompt={optimizerPrompt}
+                    onNavigateToCompare={handleNavigateToCompare}
+                  />
+                )}
+                {currentTab === 'generate' && (
+                  <GeneratePage
+                    onSendToOptimizer={prompt => {
+                      setOptimizerPrompt(prompt);
+                      setCurrentTab('optimize');
+                    }}
+                  />
+                )}
+                {currentTab === 'compress' && <CompressPage />}
+                {currentTab === 'compare' && (
+                  <ComparePage
+                    initialPrompt={comparePrompt || optimizerPrompt}
+                    initialModel={compareModel}
+                  />
+                )}
+                {currentTab === 'calculator' && <CalculatorPage />}
+                {currentTab === 'costs' && <CostCalculatorPage />}
+                {currentTab === 'library' && (
+                  <LibraryPage onUsePrompt={handleUsePromptFromLibrary} />
+                )}
+                {currentTab === 'analytics' && <AnalyticsPage isDark={isDark} />}
+                {currentTab === 'settings' && (
+                  <SettingsPage
+                    themePreference={themePreference}
+                    onChangeTheme={setThemePreference}
+                  />
+                )}
+              </main>
+
+              <Footer onSelectTab={setCurrentTab} compact />
+            </div>
+          </div>
+        )}
       </div>
     </ToastProvider>
   );

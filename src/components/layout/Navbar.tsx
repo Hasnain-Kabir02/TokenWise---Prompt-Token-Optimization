@@ -10,16 +10,17 @@ import {
   BookOpen,
   BarChart3,
   Settings,
-  HelpCircle,
   Sun,
   Moon,
   Monitor,
   Menu,
   X,
   Gauge,
-  Check
+  Check,
+  ChevronRight,
 } from 'lucide-react';
 import { ThemePreference } from '../../lib/theme.ts';
+import { Button } from '../ui/primitives.tsx';
 
 export type NavTab =
   | 'home'
@@ -34,6 +35,126 @@ export type NavTab =
   | 'analytics'
   | 'settings';
 
+export interface NavItem {
+  id: NavTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  group: 'workbench' | 'calculators' | 'workspace';
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { id: 'optimize', label: 'Optimize', icon: Sliders, group: 'workbench' },
+  { id: 'generate', label: 'Generate', icon: Sparkles, group: 'workbench' },
+  { id: 'compress', label: 'Compress', icon: Layers, group: 'workbench' },
+  { id: 'compare', label: 'Compare', icon: ArrowLeftRight, group: 'workbench' },
+  { id: 'calculator', label: 'Token Counter', icon: Calculator, group: 'calculators' },
+  { id: 'costs', label: 'AI Cost Estimator', icon: DollarSign, group: 'calculators' },
+  { id: 'library', label: 'Prompt Library', icon: BookOpen, group: 'workspace' },
+  { id: 'dashboard', label: 'Overview', icon: Gauge, group: 'workspace' },
+  { id: 'analytics', label: 'Analytics', icon: BarChart3, group: 'workspace' },
+  { id: 'settings', label: 'Settings', icon: Settings, group: 'workspace' },
+];
+
+const TAB_LABELS: Record<NavTab, string> = {
+  home: 'Home',
+  dashboard: 'Overview',
+  optimize: 'Optimize',
+  generate: 'Generate',
+  compress: 'Compress',
+  compare: 'Compare',
+  calculator: 'Token Counter',
+  costs: 'AI Cost Estimator',
+  library: 'Prompt Library',
+  analytics: 'Analytics',
+  settings: 'Settings',
+};
+
+interface ThemeSwitcherProps {
+  themePreference: ThemePreference;
+  resolvedTheme: 'light' | 'dark';
+  onChangeTheme: (pref: ThemePreference) => void;
+}
+
+export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
+  themePreference,
+  resolvedTheme,
+  onChangeTheme,
+}) => {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const options: { id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
+    { id: 'light', label: 'Light', icon: Sun },
+    { id: 'dark', label: 'Dark', icon: Moon },
+    { id: 'system', label: 'System', icon: Monitor },
+  ];
+
+  return (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        aria-label="Theme"
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] text-xs font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
+      >
+        {themePreference === 'system' ? (
+          <Monitor className="w-3.5 h-3.5" strokeWidth={1.75} />
+        ) : resolvedTheme === 'dark' ? (
+          <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />
+        ) : (
+          <Sun className="w-3.5 h-3.5" strokeWidth={1.75} />
+        )}
+        <span className="hidden sm:inline capitalize">{themePreference}</span>
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="tw-enter absolute right-0 mt-1.5 w-36 p-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-lg z-50"
+        >
+          {options.map(opt => {
+            const Icon = opt.icon;
+            const active = themePreference === opt.id;
+            return (
+              <button
+                key={opt.id}
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  onChangeTheme(opt.id);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <Icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>{opt.label}</span>
+                </span>
+                {active && <Check className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={2} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface NavbarProps {
   currentTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
@@ -41,7 +162,8 @@ interface NavbarProps {
   themePreference: ThemePreference;
   resolvedTheme: 'light' | 'dark';
   onChangeTheme: (pref: ThemePreference) => void;
-  isAiAvailable?: boolean;
+  mobileMenuOpen?: boolean;
+  onToggleMobileMenu?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -51,217 +173,259 @@ export const Navbar: React.FC<NavbarProps> = ({
   themePreference,
   resolvedTheme,
   onChangeTheme,
-  isAiAvailable = false,
+  mobileMenuOpen = false,
+  onToggleMobileMenu,
 }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const themeMenuRef = useRef<HTMLDivElement>(null);
+  const [homeMobileOpen, setHomeMobileOpen] = useState(false);
+  const isHome = currentTab === 'home';
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
-        setThemeMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  if (!isHome) {
+    return (
+      <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={onToggleMobileMenu}
+            aria-label="Toggle navigation"
+            className="lg:hidden p-1.5 -ml-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
+          </button>
 
-  const navItems = [
-    { id: 'dashboard' as NavTab, label: 'Dashboard', icon: Gauge },
-    { id: 'optimize' as NavTab, label: 'Optimize', icon: Sliders, highlight: true },
-    { id: 'generate' as NavTab, label: 'Generate', icon: Sparkles },
-    { id: 'compress' as NavTab, label: 'Compress', icon: Layers },
-    { id: 'compare' as NavTab, label: 'Compare', icon: ArrowLeftRight },
-    { id: 'calculator' as NavTab, label: 'Tokens', icon: Calculator },
-    { id: 'costs' as NavTab, label: 'Costs', icon: DollarSign },
-    { id: 'library' as NavTab, label: 'Library', icon: BookOpen },
-    { id: 'analytics' as NavTab, label: 'Analytics', icon: BarChart3 },
-    { id: 'settings' as NavTab, label: 'Settings', icon: Settings },
-  ];
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
+            <button
+              type="button"
+              onClick={() => onSelectTab('home')}
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              TokenWise
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" strokeWidth={1.75} />
+            <span className="font-medium text-[var(--text-primary)] truncate">
+              {TAB_LABELS[currentTab]}
+            </span>
+          </nav>
+        </div>
 
-  const themeOptions: { id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: 'light', label: 'Light', icon: Sun },
-    { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'system', label: 'System', icon: Monitor },
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeSwitcher
+            themePreference={themePreference}
+            resolvedTheme={resolvedTheme}
+            onChangeTheme={onChangeTheme}
+          />
+          {currentTab !== 'optimize' && (
+            <Button size="sm" onClick={() => onSelectTab('optimize')}>
+              Optimize prompt
+            </Button>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  const homeLinks: { label: string; onClick: () => void }[] = [
+    { label: 'Optimize', onClick: () => onSelectTab('optimize') },
+    { label: 'Compare', onClick: () => onSelectTab('compare') },
+    { label: 'Library', onClick: () => onSelectTab('library') },
+    { label: 'Cost Estimator', onClick: () => onSelectTab('costs') },
+    { label: 'How it works', onClick: onNavigateHowItWorks },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/85 backdrop-blur-md transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <div className="flex items-center gap-7">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-sm">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-6">
+          <div className="flex items-center gap-8">
             <button
+              type="button"
               onClick={() => onSelectTab('home')}
-              className="flex items-center gap-2.5 text-left group focus:outline-none"
+              className="inline-flex items-center gap-2 text-left cursor-pointer shrink-0"
             >
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shadow-sm group-hover:bg-emerald-500 transition-colors">
-                <Zap className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
-                  TokenWise
-                </span>
-                <span className="text-[11px] block text-slate-500 dark:text-zinc-400 font-medium leading-none">
-                  Prompt & Token Optimizer
-                </span>
-              </div>
+              <span className="w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
+                <Zap className="w-4 h-4" strokeWidth={2} />
+              </span>
+              <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                TokenWise
+              </span>
             </button>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden xl:flex items-center gap-1">
-              {navItems.map(item => {
-                const Icon = item.icon;
-                const isActive = currentTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => onSelectTab(item.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                      isActive
-                        ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
-                        : item.highlight
-                        ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
+            <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+              {homeLinks.map(link => (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={link.onClick}
+                  className="px-3 py-1.5 rounded-lg text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {link.label}
+                </button>
+              ))}
             </nav>
           </div>
 
-          {/* Right Side actions */}
-          <div className="flex items-center gap-2">
-            {/* Status indicator */}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900/60 text-slate-600 dark:text-zinc-400">
-              <span className={`w-2 h-2 rounded-full ${isAiAvailable ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'}`} />
-              <span>{isAiAvailable ? 'Gemini AI' : 'Rule Engine (Demo)'}</span>
-            </div>
-
-            {/* How It Works quick link */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher
+              themePreference={themePreference}
+              resolvedTheme={resolvedTheme}
+              onChangeTheme={onChangeTheme}
+            />
+            <Button size="sm" onClick={() => onSelectTab('optimize')} className="hidden sm:inline-flex">
+              Open optimizer
+            </Button>
             <button
-              onClick={onNavigateHowItWorks}
-              className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors"
+              type="button"
+              onClick={() => setHomeMobileOpen(prev => !prev)}
+              aria-label="Open menu"
+              className="md:hidden p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>How It Works</span>
-            </button>
-
-            {/* Theme Switcher Dropdown (Light / Dark / System) */}
-            <div className="relative" ref={themeMenuRef}>
-              <button
-                type="button"
-                onClick={() => setThemeMenuOpen(prev => !prev)}
-                aria-label="Theme switcher"
-                aria-expanded={themeMenuOpen}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium transition-colors"
-              >
-                {themePreference === 'system' ? (
-                  <Monitor className="w-3.5 h-3.5 text-slate-600 dark:text-zinc-400" />
-                ) : resolvedTheme === 'dark' ? (
-                  <Moon className="w-3.5 h-3.5 text-indigo-400" />
-                ) : (
-                  <Sun className="w-3.5 h-3.5 text-amber-500" />
-                )}
-                <span className="hidden sm:inline capitalize">{themePreference}</span>
-              </button>
-
-              {themeMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-36 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg py-1 z-50"
-                >
-                  {themeOptions.map(opt => {
-                    const Icon = opt.icon;
-                    const active = themePreference === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        role="menuitem"
-                        type="button"
-                        onClick={() => {
-                          onChangeTheme(opt.id);
-                          setThemeMenuOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
-                          active
-                            ? 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100'
-                            : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Icon className="w-3.5 h-3.5" />
-                          <span>{opt.label}</span>
-                        </span>
-                        {active && <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Optimize CTA button */}
-            <button
-              onClick={() => onSelectTab('optimize')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
-            >
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Optimize Prompt</span>
-            </button>
-
-            {/* Mobile menu trigger */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
-              aria-label="Open navigation menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {homeMobileOpen ? <X className="w-5 h-5" strokeWidth={1.75} /> : <Menu className="w-5 h-5" strokeWidth={1.75} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile menu dropdown */}
-        {mobileMenuOpen && (
-          <div className="xl:hidden py-3 border-t border-slate-200 dark:border-zinc-800 grid grid-cols-2 sm:grid-cols-3 gap-1">
-            {navItems.map(item => {
-              const Icon = item.icon;
-              const isActive = currentTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    onSelectTab(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
-                    isActive
-                      ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-            <button
-              onClick={() => {
-                onNavigateHowItWorks();
-                setMobileMenuOpen(false);
-              }}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
-            >
-              <HelpCircle className="w-4 h-4 shrink-0" />
-              <span>How It Works</span>
-            </button>
+        {homeMobileOpen && (
+          <div className="md:hidden py-3 border-t border-[var(--border-default)] flex flex-col gap-1">
+            {homeLinks.map(link => (
+              <button
+                key={link.label}
+                type="button"
+                onClick={() => {
+                  link.onClick();
+                  setHomeMobileOpen(false);
+                }}
+                className="px-3 py-2 rounded-lg text-sm font-medium text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+              >
+                {link.label}
+              </button>
+            ))}
+            <div className="pt-2 mt-1 border-t border-[var(--border-default)]">
+              <Button
+                size="sm"
+                className="w-full"
+                onClick={() => {
+                  onSelectTab('optimize');
+                  setHomeMobileOpen(false);
+                }}
+              >
+                Open optimizer
+              </Button>
+            </div>
           </div>
         )}
       </div>
     </header>
+  );
+};
+
+interface SidebarProps {
+  currentTab: NavTab;
+  onSelectTab: (tab: NavTab) => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+export const WorkspaceSidebar: React.FC<SidebarProps> = ({
+  currentTab,
+  onSelectTab,
+  mobileOpen,
+  onCloseMobile,
+}) => {
+  const groups: { id: NavItem['group']; label: string }[] = [
+    { id: 'workbench', label: 'Workbench' },
+    { id: 'calculators', label: 'Calculators' },
+    { id: 'workspace', label: 'Workspace' },
+  ];
+
+  const navContent = (
+    <div className="flex flex-col h-full bg-[var(--bg-surface)] border-r border-[var(--border-default)] w-56">
+      <div className="h-14 px-4 flex items-center justify-between border-b border-[var(--border-default)] shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            onSelectTab('home');
+            onCloseMobile();
+          }}
+          className="inline-flex items-center gap-2 cursor-pointer"
+        >
+          <span className="w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
+            <Zap className="w-4 h-4" strokeWidth={2} />
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+            TokenWise
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          aria-label="Close navigation"
+          className="lg:hidden p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+        >
+          <X className="w-4 h-4" strokeWidth={1.75} />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Workspace navigation">
+        {groups.map(group => {
+          const items = NAV_ITEMS.filter(item => item.group === group.id);
+          return (
+            <div key={group.id}>
+              <div className="px-2.5 mb-1.5 text-xs font-medium text-[var(--text-muted)]">
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {items.map(item => {
+                  const Icon = item.icon;
+                  const active = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectTab(item.id);
+                        onCloseMobile();
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer ${
+                        active
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop persistent sidebar */}
+      <aside className="hidden lg:block shrink-0 sticky top-0 h-screen">
+        {navContent}
+      </aside>
+
+      {/* Mobile slide-over drawer */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 h-full">{navContent}</div>
+        </div>
+      )}
+    </>
   );
 };

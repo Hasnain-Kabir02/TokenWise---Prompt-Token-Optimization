@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
-import {
-  Layers,
-  MessageSquare,
-  Copy,
-  Check,
-  RotateCcw,
-  TrendingDown,
-  ArrowRight,
-  ShieldCheck,
-  Sliders,
-  FileText
-} from 'lucide-react';
+import { Copy, Check, ArrowRight } from 'lucide-react';
 import { AIModel } from '../../types/index.ts';
 import { calculateTokens } from '../../lib/tokens/counter.ts';
 import { useToast } from '../ui/Toast.tsx';
+import {
+  PageHeader,
+  Button,
+  SegmentedControl,
+  OutputSkeleton,
+  Skeleton,
+  EmptyState,
+  fieldBaseClass,
+  panelClass,
+} from '../ui/primitives.tsx';
 
 export const CompressPage: React.FC = () => {
   const { toast } = useToast();
@@ -68,7 +67,7 @@ User: Next task is to write the GitHub OAuth callback controller and state verif
 
   const handleCompress = async () => {
     if (!inputText.trim()) {
-      toast('Please enter context to compress', 'error');
+      toast('Enter context to compress', 'error');
       return;
     }
 
@@ -103,7 +102,7 @@ User: Next task is to write the GitHub OAuth callback controller and state verif
       }
 
       setCompressedResult(data.data);
-      toast('Context successfully compressed!');
+      toast('Context compressed');
     } catch (e: any) {
       toast(e.message || 'Compression error', 'error');
     } finally {
@@ -115,195 +114,207 @@ User: Next task is to write the GitHub OAuth callback controller and state verif
     if (!compressedResult) return;
     navigator.clipboard.writeText(compressedResult.compressedText);
     setCopied(true);
-    toast('Copied compressed context!');
-    setTimeout(() => setCopied(false), 2000);
+    toast('Copied compressed memory');
+    setTimeout(() => setCopied(false), 1800);
   };
 
   const liveTokenCount = calculateTokens(inputText, targetModel).estimatedTokens;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-2.5">
-            <Layers className="w-6 h-6 text-cyan-500" />
-            Context & Conversation Compressor
-          </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Condense large documents, specs, and multi-turn chat logs into structured, high-density project memory.
-          </p>
-        </div>
-
-        {/* Tab Picker */}
-        <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs">
-          <button
-            onClick={() => handleTabChange('context')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === 'context'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm'
-                : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Context Compressor</span>
-          </button>
-          <button
-            onClick={() => handleTabChange('conversation')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
-              activeTab === 'conversation'
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm'
-                : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Conversation Compressor</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Left Side: Input Text */}
-        <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm space-y-4">
-          <div className="flex items-center justify-between text-xs">
-            <label className="font-semibold text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
-              {activeTab === 'context' ? 'Paste Large Context / Spec' : 'Paste Multi-Turn AI Conversation'}
-            </label>
-            <span className="font-mono text-zinc-500 font-bold">{liveTokenCount} tokens</span>
-          </div>
-
-          <textarea
-            rows={12}
-            value={inputText}
-            onChange={e => setInputText(e.target.value)}
-            placeholder={
-              activeTab === 'context'
-                ? 'Paste large architecture documents, product specs, or background data...'
-                : 'Paste chat log: User: ... Assistant: ...'
-            }
-            className="w-full p-3.5 text-xs font-mono rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 leading-relaxed"
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <PageHeader
+        title="Compress long AI context"
+        description="Condense specifications, documents, and multi-turn chat logs into compact operational memory."
+        actions={
+          <SegmentedControl
+            ariaLabel="Compression mode"
+            value={activeTab}
+            onChange={handleTabChange}
+            options={[
+              { value: 'context', label: 'Documents & specs' },
+              { value: 'conversation', label: 'Conversation log' },
+            ]}
           />
+        }
+      />
 
-          {/* Options */}
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-xs">
-            <label className="flex items-center gap-2 cursor-pointer text-zinc-600 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={preserveRequirements}
-                onChange={e => setPreserveRequirements(e.target.checked)}
-                className="rounded text-cyan-600"
-              />
-              <span>Preserve Requirements</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer text-zinc-600 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={preserveDecisions}
-                onChange={e => setPreserveDecisions(e.target.checked)}
-                className="rounded text-cyan-600"
-              />
-              <span>Preserve Decisions</span>
-            </label>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        {/* Input Panel */}
+        <section className={`${panelClass} overflow-hidden`}>
+          <div className="px-5 py-3.5 border-b border-[var(--border-default)] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="Target model"
+                value={targetModel}
+                onChange={e => setTargetModel(e.target.value as AIModel)}
+                className={`${fieldBaseClass} w-auto h-8 px-2.5 text-xs font-medium`}
+              >
+                <option value="claude">Claude</option>
+                <option value="chatgpt">ChatGPT</option>
+                <option value="gemini">Gemini</option>
+                <option value="deepseek">DeepSeek</option>
+              </select>
+
+              {activeTab === 'context' && (
+                <select
+                  aria-label="Compression level"
+                  value={compressionLevel}
+                  onChange={e => setCompressionLevel(e.target.value as 'balanced' | 'maximum')}
+                  className={`${fieldBaseClass} w-auto h-8 px-2.5 text-xs font-medium`}
+                >
+                  <option value="balanced">Balanced compression</option>
+                  <option value="maximum">Maximum compression</option>
+                </select>
+              )}
+            </div>
+
+            <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+              {liveTokenCount.toLocaleString()} tokens
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCompress}
-            disabled={loading || !inputText.trim()}
-            className="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-semibold text-sm shadow-md shadow-cyan-600/20 transition-all flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <>
-                <RotateCcw className="w-4 h-4 animate-spin" />
-                <span>Compressing Context...</span>
-              </>
-            ) : (
-              <>
-                <TrendingDown className="w-4 h-4" />
-                <span>Compress Context</span>
-              </>
-            )}
-          </button>
-        </div>
+          <div className="p-5 space-y-4">
+            <textarea
+              rows={13}
+              value={inputText}
+              onChange={e => setInputText(e.target.value)}
+              aria-label={activeTab === 'context' ? 'Source document or spec' : 'Conversation transcript'}
+              placeholder={
+                activeTab === 'context'
+                  ? 'Paste architecture documents, product specs, or background context...'
+                  : 'Paste multi-turn conversation (User: ... Assistant: ...)'
+              }
+              className={`${fieldBaseClass} p-3.5 font-mono text-[13px] leading-relaxed bg-[var(--bg-subtle)]/50 min-h-[260px]`}
+            />
 
-        {/* Right Side: Structured Compression Result (Section 14 & 15) */}
-        <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm min-h-[460px] flex flex-col justify-between space-y-4">
-          {compressedResult ? (
-            <div className="space-y-4">
-              {/* Savings Banner */}
-              <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-between">
+            {activeTab === 'context' && (
+              <div className="flex flex-wrap items-center gap-5 text-xs text-[var(--text-secondary)]">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={preserveRequirements}
+                    onChange={e => setPreserveRequirements(e.target.checked)}
+                    className="rounded accent-emerald-600"
+                  />
+                  <span>Preserve requirements</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={preserveDecisions}
+                    onChange={e => setPreserveDecisions(e.target.checked)}
+                    className="rounded accent-emerald-600"
+                  />
+                  <span>Preserve decisions</span>
+                </label>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 sm:p-5 border-t border-[var(--border-default)] bg-[var(--bg-subtle)]/30">
+            <Button
+              size="lg"
+              className="w-full"
+              loading={loading}
+              disabled={!inputText.trim()}
+              onClick={handleCompress}
+            >
+              {loading ? 'Compressing context...' : 'Compress context'}
+            </Button>
+          </div>
+        </section>
+
+        {/* Output Panel */}
+        <section className={`${panelClass} min-h-[480px] flex flex-col`}>
+          {loading ? (
+            <div className="p-5 sm:p-6 space-y-6 flex-1">
+              <div className="flex items-center justify-between pb-5 border-b border-[var(--border-default)]">
+                <div className="space-y-2">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-7 w-40" />
+                </div>
+                <Skeleton className="h-6 w-24" />
+              </div>
+              <OutputSkeleton lines={9} />
+            </div>
+          ) : compressedResult ? (
+            <div className="tw-enter flex flex-col flex-1">
+              <div className="p-5 sm:p-6 border-b border-[var(--border-default)] flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
-                    Compression Achieved
-                  </span>
-                  <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-50">
-                      {compressedResult.reductionPercentage}% reduction
+                  <p className="text-xs font-medium text-[var(--text-muted)]">Reduction</p>
+                  <div className="flex items-baseline gap-2.5 mt-1">
+                    <span className="text-2xl font-semibold tracking-tight text-[var(--accent-text)] tabular-nums">
+                      −{compressedResult.reductionPercentage}%
                     </span>
-                    <span className="text-xs text-zinc-500">
-                      ({compressedResult.tokensSaved} tokens saved)
+                    <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+                      {compressedResult.tokensSaved.toLocaleString()} tokens saved
                     </span>
                   </div>
                 </div>
 
-                <div className="text-right text-xs font-mono">
-                  <span className="text-zinc-400 block text-[10px]">BEFORE → AFTER</span>
-                  <span className="font-bold text-zinc-700 dark:text-zinc-300">
-                    {compressedResult.originalTokens} →{' '}
-                    <span className="text-cyan-600 dark:text-cyan-400">
-                      {compressedResult.compressedTokens}
-                    </span>
+                <div className="flex items-center gap-2.5 text-sm tabular-nums">
+                  <span className="text-[var(--text-muted)] line-through">
+                    {compressedResult.originalTokens.toLocaleString()}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-[var(--accent)]" strokeWidth={1.75} />
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {compressedResult.compressedTokens.toLocaleString()} tokens
                   </span>
                 </div>
               </div>
 
-              {/* Compressed Output */}
-              <div className="relative">
+              <div className="p-5 sm:p-6 space-y-5 flex-1">
                 <textarea
                   rows={11}
                   value={compressedResult.compressedText}
                   readOnly
-                  className="w-full p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-800 dark:text-zinc-200 leading-relaxed focus:outline-none"
+                  aria-label="Compressed output"
+                  className={`${fieldBaseClass} p-3.5 font-mono text-[13px] leading-relaxed bg-[var(--bg-subtle)]/50`}
                 />
+
+                {compressedResult.reasons.length > 0 && (
+                  <div className="space-y-1.5">
+                    <h2 className="text-xs font-semibold text-[var(--text-primary)]">
+                      Compression notes
+                    </h2>
+                    <ul className="space-y-1 text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {compressedResult.reasons.map((r, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-[var(--accent)] select-none">·</span>
+                          <span>{r}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
-              {/* Reasoning */}
-              <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs space-y-1">
-                <span className="font-semibold text-zinc-700 dark:text-zinc-300 block">
-                  Compression Strategy:
-                </span>
-                <ul className="text-[11px] text-zinc-500 space-y-0.5">
-                  {compressedResult.reasons.map((r, i) => (
-                    <li key={i}>• {r}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Actions */}
-              <div className="flex justify-end pt-2">
-                <button
+              <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--border-default)] flex justify-end">
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={handleCopy}
-                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm"
+                  icon={
+                    copied ? (
+                      <Check className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={2} />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    )
+                  }
                 >
-                  {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Copied to Clipboard' : 'Copy Compressed Memory'}</span>
-                </button>
+                  {copied ? 'Copied' : 'Copy compressed memory'}
+                </Button>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center my-auto py-16 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center">
-                <Layers className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                Context Compression Workbench
-              </h3>
-              <p className="text-xs text-zinc-500 max-w-xs leading-relaxed">
-                Transform up to 50,000 tokens of raw documents or conversation logs into a clean, operational snapshot.
-              </p>
+            <div className="flex-1 flex items-center justify-center">
+              <EmptyState
+                title="Compressed memory appears here"
+                description="Turn up to 50,000 tokens of raw specs or chat history into a structured snapshot."
+              />
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

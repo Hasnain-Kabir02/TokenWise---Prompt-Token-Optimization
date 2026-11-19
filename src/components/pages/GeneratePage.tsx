@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
-import {
-  Sparkles,
-  Zap,
-  Copy,
-  Check,
-  RotateCcw,
-  Sliders,
-  Send,
-  Layers,
-  FileText,
-  Info
-} from 'lucide-react';
+import { Copy, Check, ArrowRight } from 'lucide-react';
 import { AIModel } from '../../types/index.ts';
 import { useToast } from '../ui/Toast.tsx';
+import {
+  PageHeader,
+  Button,
+  OutputSkeleton,
+  EmptyState,
+  fieldBaseClass,
+  panelClass,
+} from '../ui/primitives.tsx';
 
 interface GeneratePageProps {
   onSendToOptimizer?: (prompt: string, model: AIModel) => void;
@@ -41,7 +38,7 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({ onSendToOptimizer })
 
   const handleGenerate = async () => {
     if (!task.trim()) {
-      toast('Please enter a task description', 'error');
+      toast('Enter a task description', 'error');
       return;
     }
 
@@ -67,7 +64,7 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({ onSendToOptimizer })
       setGeneratedPrompt(data.data.prompt);
       setReasoning(data.data.reasoning || []);
       setTokens(data.data.tokens || 45);
-      toast('Prompt generated successfully!');
+      toast('Prompt generated');
     } catch (err: any) {
       toast(err.message || 'Error generating prompt', 'error');
     } finally {
@@ -79,204 +76,217 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({ onSendToOptimizer })
     if (!generatedPrompt) return;
     navigator.clipboard.writeText(generatedPrompt);
     setCopied(true);
-    toast('Copied to clipboard!');
-    setTimeout(() => setCopied(false), 2000);
+    toast('Copied to clipboard');
+    setTimeout(() => setCopied(false), 1800);
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="pb-4 border-b border-zinc-200 dark:border-zinc-800">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 flex items-center gap-2.5">
-          <Sparkles className="w-6 h-6 text-purple-500" />
-          Prompt Generator
-        </h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-          Describe what you want AI to accomplish. We synthesize a token-optimized, model-tailored prompt structure.
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <PageHeader
+        title="Generate an optimized prompt"
+        description="Describe the outcome you need and build a concise, model-tailored prompt from scratch."
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        {/* Form */}
-        <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
-              What do you want AI to accomplish?
-            </label>
-            <textarea
-              rows={4}
-              value={task}
-              onChange={e => setTask(e.target.value)}
-              placeholder="e.g. Audit a PostgreSQL schema for indexing anti-patterns..."
-              className="w-full p-3 text-xs font-mono rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-purple-500/30"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5 uppercase tracking-wider">
-              Context <span className="text-[10px] text-zinc-400 font-normal lowercase">(optional)</span>
-            </label>
-            <textarea
-              rows={3}
-              value={context}
-              onChange={e => setContext(e.target.value)}
-              placeholder="Background information, target constraints, or tech stack..."
-              className="w-full p-3 text-xs font-mono rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-purple-500/30"
-            />
-          </div>
-
-          {/* Configuration Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Desired Output */}
-            <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 mb-1 uppercase">
-                Desired Output
-              </label>
-              <select
-                value={desiredOutput}
-                onChange={e => setDesiredOutput(e.target.value as any)}
-                className="w-full p-2 text-xs font-medium rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        {/* Form Panel */}
+        <section className={`${panelClass} overflow-hidden`}>
+          <div className="p-5 sm:p-6 space-y-5">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="gen-task"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
-                <option value="bullets">Bullet points</option>
-                <option value="paragraph">Paragraph</option>
-                <option value="table">Table</option>
-                <option value="json">JSON Schema</option>
-                <option value="code">Code Only</option>
-                <option value="email">Email</option>
-                <option value="report">Executive Report</option>
-                <option value="custom">Custom</option>
-              </select>
+                What should the model accomplish?
+              </label>
+              <textarea
+                id="gen-task"
+                rows={4}
+                value={task}
+                onChange={e => setTask(e.target.value)}
+                placeholder="e.g. Audit a PostgreSQL schema for indexing anti-patterns..."
+                className={`${fieldBaseClass} p-3 leading-relaxed bg-[var(--bg-subtle)]/40`}
+              />
             </div>
 
-            {/* Target Model */}
-            <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 mb-1 uppercase">
-                Target Model
-              </label>
-              <select
-                value={targetModel}
-                onChange={e => setTargetModel(e.target.value as AIModel)}
-                className="w-full p-2 text-xs font-medium rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+            <div className="space-y-1.5">
+              <label
+                htmlFor="gen-context"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
-                <option value="claude">Claude</option>
-                <option value="chatgpt">ChatGPT</option>
-                <option value="gemini">Gemini</option>
-                <option value="deepseek">DeepSeek</option>
-                <option value="all">All Models</option>
-              </select>
+                Background context{' '}
+                <span className="font-normal text-[var(--text-muted)]">(optional)</span>
+              </label>
+              <textarea
+                id="gen-context"
+                rows={3}
+                value={context}
+                onChange={e => setContext(e.target.value)}
+                placeholder="Stack, constraints, audience, or source material..."
+                className={`${fieldBaseClass} p-3 leading-relaxed bg-[var(--bg-subtle)]/40`}
+              />
             </div>
 
-            {/* Token Priority */}
-            <div>
-              <label className="block text-[11px] font-semibold text-zinc-500 mb-1 uppercase">
-                Token Priority
-              </label>
-              <select
-                value={tokenPriority}
-                onChange={e => setTokenPriority(e.target.value as any)}
-                className="w-full p-2 text-xs font-medium rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
-              >
-                <option value="minimum">Min Tokens (Lean)</option>
-                <option value="balanced">Balanced</option>
-                <option value="quality">Quality First</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-output"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Output format
+                </label>
+                <select
+                  id="gen-output"
+                  value={desiredOutput}
+                  onChange={e => setDesiredOutput(e.target.value as any)}
+                  className={`${fieldBaseClass} h-9 px-2.5 text-xs font-medium`}
+                >
+                  <option value="bullets">Bullet points</option>
+                  <option value="paragraph">Paragraph</option>
+                  <option value="table">Table</option>
+                  <option value="json">JSON schema</option>
+                  <option value="code">Code only</option>
+                  <option value="email">Email</option>
+                  <option value="report">Executive report</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-model"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Target model
+                </label>
+                <select
+                  id="gen-model"
+                  value={targetModel}
+                  onChange={e => setTargetModel(e.target.value as AIModel)}
+                  className={`${fieldBaseClass} h-9 px-2.5 text-xs font-medium`}
+                >
+                  <option value="claude">Claude</option>
+                  <option value="chatgpt">ChatGPT</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="all">All models</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="gen-priority"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Token priority
+                </label>
+                <select
+                  id="gen-priority"
+                  value={tokenPriority}
+                  onChange={e => setTokenPriority(e.target.value as any)}
+                  className={`${fieldBaseClass} h-9 px-2.5 text-xs font-medium`}
+                >
+                  <option value="minimum">Minimum tokens</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="quality">Quality first</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={loading || !task.trim()}
-            className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-semibold text-sm shadow-md shadow-purple-600/20 transition-all flex items-center justify-center gap-2 active:scale-98"
-          >
-            {loading ? (
-              <>
-                <RotateCcw className="w-4 h-4 animate-spin" />
-                <span>Synthesizing Optimal Prompt...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                <span>Generate Prompt</span>
-              </>
-            )}
-          </button>
-        </div>
+          <div className="p-4 sm:p-5 border-t border-[var(--border-default)] bg-[var(--bg-subtle)]/30">
+            <Button
+              size="lg"
+              className="w-full"
+              loading={loading}
+              disabled={!task.trim()}
+              onClick={handleGenerate}
+            >
+              {loading ? 'Generating prompt...' : 'Generate prompt'}
+            </Button>
+          </div>
+        </section>
 
-        {/* Generated Output Preview */}
-        <div className="p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 shadow-sm min-h-[460px] flex flex-col justify-between space-y-4">
-          {generatedPrompt ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-                <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4" />
-                  Generated Prompt
+        {/* Output Panel */}
+        <section className={`${panelClass} min-h-[460px] flex flex-col`}>
+          {loading ? (
+            <div className="p-5 sm:p-6 space-y-5 flex-1">
+              <OutputSkeleton lines={8} />
+            </div>
+          ) : generatedPrompt ? (
+            <div className="tw-enter flex flex-col flex-1">
+              <div className="px-5 sm:px-6 py-4 border-b border-[var(--border-default)] flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  Generated prompt
                 </span>
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                  {tokens} tokens
+                <span className="text-xs font-medium text-[var(--accent-text)] tabular-nums">
+                  {tokens} tokens · {targetModel}
                 </span>
               </div>
 
-              {/* Text Output */}
-              <div className="relative">
+              <div className="p-5 sm:p-6 space-y-5 flex-1">
                 <textarea
-                  rows={8}
+                  rows={10}
                   value={generatedPrompt}
                   onChange={e => setGeneratedPrompt(e.target.value)}
-                  className="w-full p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-800 dark:text-zinc-200 leading-relaxed focus:outline-none"
+                  aria-label="Generated prompt text"
+                  className={`${fieldBaseClass} p-3.5 font-mono text-[13px] leading-relaxed bg-[var(--bg-subtle)]/50`}
                 />
+
+                {reasoning.length > 0 && (
+                  <div className="space-y-2">
+                    <h2 className="text-xs font-semibold text-[var(--text-primary)]">
+                      Structure notes
+                    </h2>
+                    <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
+                      {reasoning.map((r, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-[var(--accent)] select-none">·</span>
+                          <span>{r}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
-              {/* Why structured this way (Section 13) */}
-              <div className="p-3.5 rounded-xl bg-purple-500/[0.04] border border-purple-500/20 space-y-1.5 text-xs">
-                <span className="font-semibold text-purple-700 dark:text-purple-300 block">
-                  Why the prompt is structured this way:
-                </span>
-                <ul className="space-y-1 text-zinc-600 dark:text-zinc-400 text-[11px]">
-                  {reasoning.map((r, i) => (
-                    <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-purple-500 font-bold">•</span>
-                      <span>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-                <button
+              <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--border-default)] flex flex-wrap items-center justify-between gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={handleCopy}
-                  className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5"
+                  icon={
+                    copied ? (
+                      <Check className="w-3.5 h-3.5 text-[var(--accent)]" strokeWidth={2} />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    )
+                  }
                 >
-                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
-                </button>
+                  {copied ? 'Copied' : 'Copy prompt'}
+                </Button>
 
                 {onSendToOptimizer && (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => onSendToOptimizer(generatedPrompt, targetModel)}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm"
+                    icon={<ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />}
+                    className="flex-row-reverse"
                   >
-                    <Zap className="w-3.5 h-3.5 fill-current" />
-                    <span>Send to Optimizer</span>
-                  </button>
+                    Open in optimizer
+                  </Button>
                 )}
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center my-auto py-16 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-                AI Prompt Synthesizer
-              </h3>
-              <p className="text-xs text-zinc-500 max-w-xs leading-relaxed">
-                Fill in the task on the left and click "Generate Prompt" to build an attention-optimized prompt.
-              </p>
+            <div className="flex-1 flex items-center justify-center">
+              <EmptyState
+                title="Generated prompt appears here"
+                description="Describe your task and select a target model to synthesize a ready-to-run prompt."
+              />
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

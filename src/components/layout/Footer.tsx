@@ -1,128 +1,134 @@
 import React from 'react';
-import { Zap, Shield, FileText } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { NavTab } from './Navbar.tsx';
 import { PRICING_DISCLAIMER } from '../../lib/pricing/models.ts';
 
 interface FooterProps {
   onSelectTab: (tab: NavTab) => void;
+  compact?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectTab }) => {
+export const Footer: React.FC<FooterProps> = ({ onSelectTab, compact = false }) => {
+  if (compact) {
+    return (
+      <footer className="border-t border-[var(--border-default)] py-4 px-4 sm:px-6 text-xs text-[var(--text-muted)]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="leading-relaxed max-w-3xl">{PRICING_DISCLAIMER}</p>
+          <div className="flex items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={() => onSelectTab('settings')}
+              className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Privacy & settings
+            </button>
+            <span>© {new Date().getFullYear()} TokenWise</span>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
-    <footer className="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-12 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
-                <Zap className="w-4 h-4" />
-              </div>
-              <span className="font-bold text-slate-900 dark:text-zinc-100">TokenWise</span>
+    <footer className="border-t border-[var(--border-default)] bg-[var(--bg-surface)] py-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+          <div className="md:col-span-1 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-md bg-[var(--accent)] flex items-center justify-center text-white">
+                <Zap className="w-3.5 h-3.5" strokeWidth={2} />
+              </span>
+              <span className="text-sm font-semibold text-[var(--text-primary)]">TokenWise</span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed mb-4">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               Write less. Send less. Spend less. Free prompt and token optimization for Claude, ChatGPT, Gemini, and DeepSeek.
             </p>
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
-              <Shield className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
-              <span>Free to use • Zero data retention</span>
-            </div>
+            <p className="text-xs text-[var(--text-muted)]">
+              Free to use · Zero data retention
+            </p>
           </div>
 
-          {/* Core Tools */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-zinc-200 mb-3">
-              Optimization Suite
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-3">
+              Workbench
             </h4>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400">
+            <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
               <li>
-                <button onClick={() => onSelectTab('optimize')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('optimize')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   Prompt Optimizer
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('generate')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('generate')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   Prompt Generator
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('compress')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('compress')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   Context Compressor
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('compare')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
-                  Model & Version Comparison
+                <button type="button" onClick={() => onSelectTab('compare')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
+                  Version Comparison
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Calculators & Library */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-zinc-200 mb-3">
-              Calculators & Resources
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-3">
+              Calculators & Library
             </h4>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-zinc-400">
+            <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
               <li>
-                <button onClick={() => onSelectTab('calculator')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('calculator')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   Token Counter
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('costs')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('costs')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   AI Cost Estimator
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('library')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
-                  Prompt Library (13 Categories)
+                <button type="button" onClick={() => onSelectTab('library')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
+                  Prompt Library
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('analytics')} className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <button type="button" onClick={() => onSelectTab('analytics')} className="hover:text-[var(--accent-text)] transition-colors cursor-pointer">
                   Savings Analytics
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Models Supported */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-zinc-200 mb-3">
-              Optimized Models
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-3">
+              Supported Models
             </h4>
-            <ul className="space-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
-              <li className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                <span>Anthropic Claude (3.7 Sonnet / Opus)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>OpenAI ChatGPT (GPT-4o / o3-mini)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                <span>Google Gemini (2.5 Flash / 1.5 Pro)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                <span>DeepSeek (V3 / R1 reasoning)</span>
-              </li>
+            <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
+              <li>Anthropic Claude (3.7 Sonnet, Opus)</li>
+              <li>OpenAI ChatGPT (GPT-4o, o3-mini)</li>
+              <li>Google Gemini (2.5 Flash, 1.5 Pro)</li>
+              <li>DeepSeek (V3, R1)</li>
             </ul>
           </div>
         </div>
 
-        {/* Disclaimer & Copyright */}
-        <div className="pt-6 border-t border-slate-200 dark:border-zinc-800/80 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 dark:text-zinc-400">
+        <div className="pt-6 border-t border-[var(--border-default)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
           <p className="max-w-3xl leading-relaxed">
-            <span className="font-semibold text-slate-700 dark:text-zinc-300">API Cost Estimate Notice: </span>
+            <span className="font-medium text-[var(--text-secondary)]">API Cost Estimate Notice: </span>
             {PRICING_DISCLAIMER}
           </p>
           <div className="flex items-center gap-4 shrink-0">
-            <button onClick={() => onSelectTab('settings')} className="hover:text-slate-900 dark:hover:text-zinc-200 flex items-center gap-1">
-              <FileText className="w-3 h-3" />
-              <span>Privacy & Architecture</span>
+            <button
+              type="button"
+              onClick={() => onSelectTab('settings')}
+              className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Privacy & settings
             </button>
             <span>© {new Date().getFullYear()} TokenWise</span>
           </div>
