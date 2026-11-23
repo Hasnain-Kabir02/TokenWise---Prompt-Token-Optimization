@@ -27,7 +27,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onSelectTab, isDar
   useEffect(() => {
     let cancelled = false;
     fetch('/api/analytics')
-      .then(res => res.json())
+      .then(res => res.json() as Promise<{ success: boolean; data: AnalyticsSummary }>)
       .then(data => {
         if (!cancelled && data.success) {
           setAnalytics(data.data);

@@ -49,9 +49,9 @@ export const MODEL_PRICING: Record<AIModel, ModelPricingConfig> = {
   },
   gemini: {
     id: 'gemini',
-    displayName: 'Gemini 2.5 Flash',
+    displayName: 'Gemini 3.8 Flash',
     provider: 'Google',
-    modelIdentifier: 'gemini-2.5-flash',
+    modelIdentifier: 'gemini-3.8-flash',
     contextWindow: 1000000,
     inputPricePerMillion: 0.15,
     outputPricePerMillion: 0.60,

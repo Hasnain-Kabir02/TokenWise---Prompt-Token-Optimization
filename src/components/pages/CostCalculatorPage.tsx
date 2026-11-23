@@ -35,7 +35,7 @@ export const CostCalculatorPage: React.FC = () => {
             targetModel,
           }),
         });
-        const data = await res.json();
+        const data = await res.json() as any;
         if (!cancelled && res.ok && data.success) {
           setCalculation(data.data);
         }
@@ -81,7 +81,7 @@ export const CostCalculatorPage: React.FC = () => {
             >
               <option value="claude">Anthropic Claude 3.7 Sonnet</option>
               <option value="chatgpt">OpenAI ChatGPT (GPT-4o)</option>
-              <option value="gemini">Google Gemini 2.5 Flash</option>
+              <option value="gemini">Google Gemini 3.8 Flash</option>
               <option value="deepseek">DeepSeek V3 / R1</option>
             </select>
           </div>

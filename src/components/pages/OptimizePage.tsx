@@ -91,7 +91,7 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json() as any;
       if (!response.ok || !data.success) {
         throw new Error(data.error || 'Failed to optimize prompt');
       }
@@ -213,7 +213,7 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
               >
                 <option value="claude">Claude (Anthropic)</option>
                 <option value="chatgpt">ChatGPT / GPT-4o</option>
-                <option value="gemini">Gemini 2.5 Flash</option>
+                <option value="gemini">Gemini 3.8 Flash</option>
                 <option value="deepseek">DeepSeek (V3 / R1)</option>
                 <option value="all">Universal (All Models)</option>
               </select>

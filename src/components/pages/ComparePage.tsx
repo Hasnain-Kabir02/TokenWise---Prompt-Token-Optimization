@@ -49,7 +49,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt, model }),
       });
-      const data = await res.json();
+      const data = await res.json() as any;
       if (res.ok && data.success) {
         setComparison(data.data);
       }

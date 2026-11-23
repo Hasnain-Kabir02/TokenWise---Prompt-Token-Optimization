@@ -190,7 +190,7 @@ Factual only. Use markdown bullet points.`,
     },
     {
       name: 'Google Gemini',
-      edition: '2.5 Flash · 1.5 Pro',
+      edition: '3.8 Flash · 1.5 Pro',
       summary:
         'Low-overhead structured context formatting built for fast multi-turn processing and JSON output.',
       points: ['Dense context blocks', 'Clean section headers', 'Minimal token overhead'],

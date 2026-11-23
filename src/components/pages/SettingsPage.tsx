@@ -22,7 +22,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ themePreference, onC
 
   useEffect(() => {
     fetch('/api/settings')
-      .then(r => r.json())
+      .then(r => r.json() as Promise<{ success: boolean; data: { defaultModel?: AIModel; defaultMode?: OptimizationMode; autoSaveHistory?: boolean; hasGeminiApiKey?: boolean } }>)
       .then(d => {
         if (d.success) {
           setDefaultModel(d.data.defaultModel || 'claude');
@@ -188,7 +188,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ themePreference, onC
               >
                 <option value="claude">Anthropic Claude (3.7 Sonnet)</option>
                 <option value="chatgpt">OpenAI ChatGPT (GPT-4o)</option>
-                <option value="gemini">Google Gemini (2.5 Flash)</option>
+                <option value="gemini">Google Gemini (3.8 Flash)</option>
                 <option value="deepseek">DeepSeek (V3 / R1)</option>
                 <option value="all">Universal (All Models)</option>
               </select>

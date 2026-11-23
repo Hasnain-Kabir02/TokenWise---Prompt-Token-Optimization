@@ -31,11 +31,11 @@ export class GeminiProvider implements ModelProvider {
   name = 'Google Gemini';
   private ai: GoogleGenAI | null = null;
 
-  constructor() {
-    const key = process.env.GEMINI_API_KEY;
+  constructor(apiKey?: string) {
+    const key = apiKey;
     if (key && key !== 'MY_GEMINI_API_KEY' && key.trim().length > 5) {
       try {
-        this.ai = new GoogleGenAI();
+        this.ai = new GoogleGenAI({ apiKey: key });
       } catch (e) {
         console.warn('Gemini client initialization failed, falling back to rule engine:', e);
       }
@@ -65,7 +65,7 @@ Instructions:
   "reasons": array of short strings explaining the specific changes made.`;
 
       const response = await this.ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: input.prompt,
         config: {
           systemInstruction,
@@ -78,7 +78,7 @@ Instructions:
       const parsed = JSON.parse(responseText);
 
       const optimizedText = parsed.optimizedPrompt || input.prompt;
-      const reasons: string[] = Array.isArray(parsed.reasons) ? parsed.reasons : ['Optimized prompt using Gemini 2.5 Flash token analysis'];
+      const reasons: string[] = Array.isArray(parsed.reasons) ? parsed.reasons : ['Optimized prompt using Gemini 3.8 Flash token analysis'];
 
       const originalTokens = calculateTokens(input.prompt, input.targetModel).estimatedTokens;
       const optimizedTokens = calculateTokens(optimizedText, input.targetModel).estimatedTokens;
@@ -146,7 +146,7 @@ Instructions:
 
     try {
       const response = await this.ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: `Task: ${task}\nDesired Output: ${desiredOutput}\nTarget Model: ${model}\nToken Priority: ${tokenPriority}\nContext: ${context || 'None'}`,
         config: {
           systemInstruction: 'Generate a highly token-efficient, production-grade AI prompt tailored for the specified task and target model. Return JSON with keys "prompt" and "reasoning" (array of strings explaining design decisions).',
@@ -158,7 +158,7 @@ Instructions:
       const parsed = JSON.parse(response.text || '{}');
       return {
         prompt: parsed.prompt || '',
-        reasoning: parsed.reasoning || ['Generated using Gemini 2.5 Flash token architecture'],
+        reasoning: parsed.reasoning || ['Generated using Gemini 3.8 Flash token architecture'],
       };
     } catch (e) {
       return this.generatePromptMock(task, desiredOutput, model, tokenPriority, context);
@@ -199,4 +199,6 @@ Instructions:
   }
 }
 
-export const providerInstance = new GeminiProvider();
+export function createProvider(apiKey?: string) {
+  return new GeminiProvider(apiKey);
+}

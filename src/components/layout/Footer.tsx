@@ -111,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, compact = false }) 
             <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
               <li>Anthropic Claude (3.7 Sonnet, Opus)</li>
               <li>OpenAI ChatGPT (GPT-4o, o3-mini)</li>
-              <li>Google Gemini (2.5 Flash, 1.5 Pro)</li>
+              <li>Google Gemini (3.8 Flash, 1.5 Pro)</li>
               <li>DeepSeek (V3, R1)</li>
             </ul>
           </div>

@@ -36,7 +36,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onUsePrompt }) => {
         if (search) query.append('search', search);
 
         const res = await fetch(`/api/templates?${query.toString()}`);
-        const data = await res.json();
+        const data = await res.json() as any;
         if (!cancelled && res.ok && data.success) {
           setTemplates(data.data);
         }

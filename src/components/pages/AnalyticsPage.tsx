@@ -24,7 +24,7 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({ isDark }) => {
   useEffect(() => {
     let cancelled = false;
     fetch('/api/analytics')
-      .then(r => r.json())
+      .then(r => r.json() as Promise<{ success: boolean; data: AnalyticsSummary }>)
       .then(d => {
         if (!cancelled && d.success) setAnalytics(d.data);
       })
