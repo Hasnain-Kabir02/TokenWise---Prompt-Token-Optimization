@@ -4,14 +4,17 @@ import { z } from 'zod';
 import { calculateTokens } from '../src/lib/tokens/counter.ts';
 import { optimizePromptDeterministically } from '../src/lib/optimizer/optimizer.ts';
 import { compressContext, compressConversation } from '../src/lib/optimizer/compressor.ts';
-import { createProvider } from '../src/lib/providers/index.ts';
+import { createProvider, ProviderError } from '../src/lib/providers/index.ts';
 import { dbStore } from '../src/lib/storage/mock-db.ts';
 import { SEED_TEMPLATES } from '../src/lib/storage/seed-data.ts';
 import { MODEL_PRICING, PRICING_DISCLAIMER } from '../src/lib/pricing/models.ts';
 import type { AIModel, ModelComparisonResult } from '../src/types/index.ts';
 
 type Bindings = {
+  OPENAI_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
   GEMINI_API_KEY?: string;
+  DEEPSEEK_API_KEY?: string;
   APP_URL?: string;
   ASSETS: Fetcher;
 };
@@ -25,10 +28,12 @@ app.use('/api/*', cors({
 }));
 
 const modelSchema = z.enum(['claude', 'chatgpt', 'gemini', 'deepseek', 'all']);
+const providerModelSchema = z.enum(['claude', 'chatgpt', 'gemini', 'deepseek']);
 const OptimizeSchema = z.object({
   title: z.string().max(200).optional(),
-  prompt: z.string().min(1, 'Prompt cannot be empty').max(1_000_000),
-  targetModel: modelSchema.default('claude'),
+  prompt: z.string().min(1, 'Prompt cannot be empty').max(1_000_000)
+    .refine(value => value.trim().length > 0, 'Prompt cannot be empty'),
+  targetModel: providerModelSchema.default('claude'),
   mode: z.enum(['lean', 'balanced', 'quality']).default('balanced'),
   options: z.object({
     preserveTone: z.boolean().optional(),
@@ -40,10 +45,11 @@ const OptimizeSchema = z.object({
   }).optional(),
 });
 const GenerateSchema = z.object({
-  task: z.string().min(1, 'Task description cannot be empty').max(1_000_000),
+  task: z.string().min(1, 'Task description cannot be empty').max(1_000_000)
+    .refine(value => value.trim().length > 0, 'Task description cannot be empty'),
   context: z.string().max(1_000_000).optional(),
   desiredOutput: z.enum(['paragraph', 'bullets', 'table', 'json', 'code', 'email', 'report', 'custom']).default('bullets'),
-  targetModel: modelSchema.default('claude'),
+  targetModel: providerModelSchema.default('claude'),
   tokenPriority: z.enum(['minimum', 'balanced', 'quality']).default('balanced'),
 });
 const CompressContextSchema = z.object({
@@ -79,31 +85,46 @@ function firstIssue(error: z.ZodError) {
 }
 
 app.post('/api/optimize', async c => {
+  c.header('Cache-Control', 'no-store');
   try {
     const validated = OptimizeSchema.parse(await c.req.json());
-    const provider = createProvider(c.env.GEMINI_API_KEY);
-    const result = provider.isAvailable()
-      ? await provider.optimizePrompt(validated)
-      : optimizePromptDeterministically(validated.prompt, validated.targetModel, validated.mode, validated.options);
+    const provider = createProvider(validated.targetModel, c.env);
+    if (!provider.isAvailable()) {
+      return c.json({ success: false, error: `${provider.name} API key is not configured` }, 503);
+    }
+    const result = await provider.optimizePrompt(validated);
     dbStore.addOptimization(result);
-    return c.json({ success: true, data: result, provider: provider.isAvailable() ? 'Google Gemini' : 'Deterministic Rule Engine (Demo Mode)' });
+    return c.json({ success: true, data: result, provider: provider.name });
   } catch (error) {
     if (error instanceof z.ZodError) return c.json({ success: false, error: firstIssue(error) }, 400);
+    if (error instanceof ProviderError) {
+      console.warn('AI optimization provider failed', { provider: error.providerName, status: error.upstreamStatus });
+      return c.json({ success: false, error: error.message }, 502);
+    }
     console.error('Optimize error:', error);
     return c.json({ success: false, error: "We couldn't optimize this prompt right now. Your original prompt is safe. Please try again." }, 500);
   }
 });
 
 app.post('/api/generate', async c => {
+  c.header('Cache-Control', 'no-store');
   try {
     const validated = GenerateSchema.parse(await c.req.json());
-    const generated = await createProvider(c.env.GEMINI_API_KEY).generatePrompt(
+    const provider = createProvider(validated.targetModel, c.env);
+    if (!provider.isAvailable()) {
+      return c.json({ success: false, error: `${provider.name} API key is not configured` }, 503);
+    }
+    const generated = await provider.generatePrompt(
       validated.task, validated.desiredOutput, validated.targetModel, validated.tokenPriority, validated.context,
     );
     const tokenAnalysis = calculateTokens(generated.prompt, validated.targetModel);
-    return c.json({ success: true, data: { prompt: generated.prompt, reasoning: generated.reasoning, tokens: tokenAnalysis.estimatedTokens, characterCount: tokenAnalysis.characters, targetModel: validated.targetModel } });
+    return c.json({ success: true, data: { prompt: generated.prompt, reasoning: generated.reasoning, tokens: tokenAnalysis.estimatedTokens, characterCount: tokenAnalysis.characters, targetModel: validated.targetModel }, provider: provider.name });
   } catch (error) {
     if (error instanceof z.ZodError) return c.json({ success: false, error: firstIssue(error) }, 400);
+    if (error instanceof ProviderError) {
+      console.warn('AI generation provider failed', { provider: error.providerName, status: error.upstreamStatus });
+      return c.json({ success: false, error: error.message }, 502);
+    }
     console.error('Generate error:', error);
     return c.json({ success: false, error: 'Failed to generate prompt. Please try again.' }, 500);
   }
@@ -245,13 +266,20 @@ app.post('/api/history/clear', c => {
 });
 
 app.get('/api/analytics', c => c.json({ success: true, data: dbStore.getAnalytics() }));
-app.get('/api/settings', c => c.json({ success: true, data: { ...dbStore.userSettings, hasGeminiApiKey: Boolean(c.env.GEMINI_API_KEY) } }));
+app.get('/api/settings', c => c.json({ success: true, data: {
+  ...dbStore.userSettings,
+  hasGeminiApiKey: Boolean(c.env.GEMINI_API_KEY),
+  hasOpenAIApiKey: Boolean(c.env.OPENAI_API_KEY),
+  hasAnthropicApiKey: Boolean(c.env.ANTHROPIC_API_KEY),
+  hasDeepSeekApiKey: Boolean(c.env.DEEPSEEK_API_KEY),
+  hasAIProviderKey: Boolean(c.env.GEMINI_API_KEY || c.env.OPENAI_API_KEY || c.env.ANTHROPIC_API_KEY || c.env.DEEPSEEK_API_KEY),
+} }));
 app.post('/api/settings', async c => {
   const body = z.record(z.string(), z.unknown()).parse(await c.req.json());
   dbStore.userSettings = { ...dbStore.userSettings, ...body };
   return c.json({ success: true, data: dbStore.userSettings });
 });
-app.get('/api/health', c => c.json({ status: 'ok', timestamp: new Date().toISOString(), aiProviderAvailable: Boolean(c.env.GEMINI_API_KEY) }));
+app.get('/api/health', c => c.json({ status: 'ok', timestamp: new Date().toISOString(), aiProviderAvailable: Boolean(c.env.GEMINI_API_KEY || c.env.OPENAI_API_KEY || c.env.ANTHROPIC_API_KEY || c.env.DEEPSEEK_API_KEY) }));
 
 app.all('/api/*', c => c.json({ success: false, error: 'API route not found' }, 404));
 

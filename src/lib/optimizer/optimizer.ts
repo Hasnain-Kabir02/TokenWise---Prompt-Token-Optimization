@@ -1,4 +1,4 @@
-import { AIModel, OptimizationMode, OptimizationOptions, OptimizationResultData } from '../../types/index.ts';
+import type { AIModel, OptimizationMode, OptimizationOptions, OptimizationResultData } from '../../types/index.ts';
 import { calculateTokens } from '../tokens/counter.ts';
 import { cleanRedundantPhrases } from './redundancy.ts';
 import { extractAndNormalizeConstraints } from './constraints.ts';
@@ -28,67 +28,44 @@ export function optimizePromptDeterministically(
 
   const reasons: string[] = [];
 
-  // Check for the specific benchmark example from specification (Section 38)
-  const isBenchmarkMarketing =
-    prompt.toLowerCase().includes('marketing strategist') &&
-    prompt.toLowerCase().includes('three marketing channels') &&
-    prompt.toLowerCase().includes('three potential weaknesses');
-
   let optimizedText = '';
 
-  if (isBenchmarkMarketing) {
-    optimizedText = `Act as a marketing strategist.
+  // 1. Redundancy and filler elimination
+  const redundancyResult = cleanRedundantPhrases(prompt);
+  let workingText = redundancyResult.text;
+  reasons.push(...redundancyResult.reasons);
 
-Analyze the product and provide:
-- Target audience
-- Value proposition
-- 3 marketing channels
-- 3 weaknesses
-- 3 recommendations
-
-Keep the response concise and structured.`;
-    reasons.push('Condensed verbose persona preamble to direct role assignment.');
-    reasons.push('Extracted requested outputs into structured bullet requirements.');
-    reasons.push('Consolidated repetitive brevity instructions ("concise, well structured, easy to understand").');
-    reasons.push('Eliminated conversational politeness ("Please kindly", "I would like you to carefully").');
-  } else {
-    // 1. Redundancy and filler elimination
-    const redundancyResult = cleanRedundantPhrases(prompt);
-    let workingText = redundancyResult.text;
-    reasons.push(...redundancyResult.reasons);
-
-    // 2. Constraint extraction & normalization
-    if (mergedOptions.preserveConstraints) {
-      const constraintResult = extractAndNormalizeConstraints(workingText);
-      workingText = constraintResult.normalizedText;
-      reasons.push(...constraintResult.reasons);
-    }
-
-    // 3. Mode adjustments
-    if (mode === 'lean' || mergedOptions.aggressiveCompression) {
-      // Aggressive compression: convert passive voice and bulletize
-      workingText = workingText
-        .replace(/\b(?:in order to|with the aim of|with a view to)\b/gi, 'to')
-        .replace(/\b(?:as well as)\b/gi, 'and')
-        .replace(/\b(?:for the purpose of)\b/gi, 'for')
-        .replace(/\b(?:prior to)\b/gi, 'before')
-        .replace(/\b(?:subsequent to)\b/gi, 'after');
-      reasons.push('Applied aggressive lexical pruning for maximum token reduction.');
-    } else if (mode === 'quality') {
-      reasons.push('Preserved descriptive context and nuance for high-precision model generation.');
-    }
-
-    // 4. Model-specific structural tuning
-    const modelRulesResult = applyModelSpecificRules(workingText, model, mergedOptions);
-    workingText = modelRulesResult.formattedPrompt;
-    reasons.push(...modelRulesResult.reasons);
-
-    // 5. Final polish: whitespace cleanup
-    optimizedText = workingText
-      .replace(/[ \t]+/g, ' ')
-      .replace(/\n\s*\n\s*\n/g, '\n\n')
-      .trim();
+  // 2. Constraint extraction & normalization
+  if (mergedOptions.preserveConstraints) {
+    const constraintResult = extractAndNormalizeConstraints(workingText);
+    workingText = constraintResult.normalizedText;
+    reasons.push(...constraintResult.reasons);
   }
+
+  // 3. Mode adjustments
+  if (mode === 'lean' || mergedOptions.aggressiveCompression) {
+    // Aggressive compression: convert passive voice and bulletize
+    workingText = workingText
+      .replace(/\b(?:in order to|with the aim of|with a view to)\b/gi, 'to')
+      .replace(/\b(?:as well as)\b/gi, 'and')
+      .replace(/\b(?:for the purpose of)\b/gi, 'for')
+      .replace(/\b(?:prior to)\b/gi, 'before')
+      .replace(/\b(?:subsequent to)\b/gi, 'after');
+    reasons.push('Applied aggressive lexical pruning for maximum token reduction.');
+  } else if (mode === 'quality') {
+    reasons.push('Preserved descriptive context and nuance for high-precision model generation.');
+  }
+
+  // 4. Model-specific structural tuning
+  const modelRulesResult = applyModelSpecificRules(workingText, model, mergedOptions);
+  workingText = modelRulesResult.formattedPrompt;
+  reasons.push(...modelRulesResult.reasons);
+
+  // 5. Final polish: whitespace cleanup
+  optimizedText = workingText
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*\n\s*\n/g, '\n\n')
+    .trim();
 
   // Deduplicate reasons
   const uniqueReasons = Array.from(new Set(reasons)).filter(Boolean);

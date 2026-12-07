@@ -1,5 +1,5 @@
 import { diffWordsWithSpace } from 'diff';
-import { DiffPart } from '../../types/index.ts';
+import type { DiffPart } from '../../types/index.ts';
 
 export function computePromptDiff(original: string, optimized: string): DiffPart[] {
   const changes = diffWordsWithSpace(original, optimized);

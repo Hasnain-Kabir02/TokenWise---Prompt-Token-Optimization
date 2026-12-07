@@ -1,4 +1,4 @@
-import { AIModel, OptimizationMode } from '../../types/index.ts';
+import type { AIModel, OptimizationMode } from '../../types/index.ts';
 
 export interface ScoreBreakdown {
   tokenReductionScore: number;    // 30% weight

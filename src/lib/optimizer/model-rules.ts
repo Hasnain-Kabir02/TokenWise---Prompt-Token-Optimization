@@ -1,4 +1,4 @@
-import { AIModel } from '../../types/index.ts';
+import type { AIModel } from '../../types/index.ts';
 
 export interface ModelRuleOptimizationResult {
   formattedPrompt: string;
@@ -54,7 +54,7 @@ export function applyModelSpecificRules(
 
     case 'all':
     default: {
-      reasons.push('Applied universal cross-model optimization for maximum portability across Claude, GPT-4o, Gemini, and DeepSeek.');
+      reasons.push('Applied universal cross-model optimization for maximum portability across Claude, OpenAI, Gemini, and DeepSeek.');
       break;
     }
   }

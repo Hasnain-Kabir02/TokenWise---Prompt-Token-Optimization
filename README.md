@@ -10,7 +10,7 @@ cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-Set `GEMINI_API_KEY` in `.dev.vars` to enable Gemini-backed optimization and generation. Without it, the deterministic rule engine remains available in demo mode.
+Set the key for the selected provider in `.dev.vars`: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `DEEPSEEK_API_KEY`. Provider failures are reported explicitly; the API does not silently substitute a demo or previous result.
 
 ## Verification
 
@@ -26,12 +26,18 @@ npm run preview
 
 The project uses the Cloudflare Vite plugin, not Pages or a Next.js adapter. The repository is a Vite React SPA, so `vinext` and OpenNext are not applicable. `wrangler.jsonc` configures the Worker, SPA fallback, source maps, observability, and preview/production names.
 
-Authenticate Wrangler, then configure the Gemini secret without putting it in Git:
+Authenticate Wrangler, then configure the provider secrets you intend to use without putting them in Git:
 
 ```bash
 npx wrangler login
+npx wrangler secret put OPENAI_API_KEY --env production
+npx wrangler secret put ANTHROPIC_API_KEY --env production
 npx wrangler secret put GEMINI_API_KEY --env production
+npx wrangler secret put DEEPSEEK_API_KEY --env production
+npx wrangler secret put OPENAI_API_KEY --env preview
+npx wrangler secret put ANTHROPIC_API_KEY --env preview
 npx wrangler secret put GEMINI_API_KEY --env preview
+npx wrangler secret put DEEPSEEK_API_KEY --env preview
 npm run deploy:preview
 npm run deploy
 ```
@@ -42,7 +48,10 @@ The production Worker name is `tokenwise`; the preview Worker name is `tokenwise
 
 | Variable | Runtime | Purpose |
 | --- | --- | --- |
+| `OPENAI_API_KEY` | Worker secret | Optional server-side OpenAI provider key |
+| `ANTHROPIC_API_KEY` | Worker secret | Optional server-side Anthropic provider key |
 | `GEMINI_API_KEY` | Worker secret | Optional server-side Gemini provider key |
+| `DEEPSEEK_API_KEY` | Worker secret | Optional server-side DeepSeek provider key |
 | `APP_URL` | Worker variable | Optional public URL for integrations |
 | `CLOUDFLARE_API_TOKEN` | GitHub secret | CI/CD deployment authentication |
 | `CLOUDFLARE_ACCOUNT_ID` | GitHub secret | CI/CD target account |

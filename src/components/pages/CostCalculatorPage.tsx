@@ -79,10 +79,10 @@ export const CostCalculatorPage: React.FC = () => {
               onChange={e => setTargetModel(e.target.value as AIModel)}
               className={`${fieldBaseClass} h-9 px-3 text-xs font-medium`}
             >
-              <option value="claude">Anthropic Claude 3.7 Sonnet</option>
-              <option value="chatgpt">OpenAI ChatGPT (GPT-4o)</option>
-              <option value="gemini">Google Gemini 3.8 Flash</option>
-              <option value="deepseek">DeepSeek V3 / R1</option>
+              <option value="claude">Anthropic Claude Fable 5.2</option>
+              <option value="chatgpt">OpenAI GPT-6.2 Astra</option>
+              <option value="gemini">Google Gemini 4 Carbon</option>
+              <option value="deepseek">DeepSeek V4 Pro</option>
             </select>
           </div>
 

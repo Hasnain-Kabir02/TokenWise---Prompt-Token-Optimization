@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Copy,
   Check,
@@ -62,6 +62,7 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
   const [copied, setCopied] = useState(false);
   const [activeView, setActiveView] = useState<'optimized' | 'diff'>('optimized');
   const [saved, setSaved] = useState(false);
+  const requestSequence = useRef(0);
 
   const liveTokenInfo = calculateTokens(prompt, targetModel);
 
@@ -77,14 +78,18 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
       return;
     }
 
+    const requestId = ++requestSequence.current;
+    const submittedPrompt = prompt;
     setLoading(true);
+    setResult(null);
     try {
       const response = await fetch('/api/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           title,
-          prompt,
+          prompt: submittedPrompt,
           targetModel,
           mode,
           options,
@@ -96,12 +101,17 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
         throw new Error(data.error || 'Failed to optimize prompt');
       }
 
-      setResult(data.data);
-      toast('Prompt optimized');
+      if (requestId === requestSequence.current) {
+        setResult(data.data);
+        setSaved(false);
+        toast('Prompt optimized');
+      }
     } catch (err: any) {
-      toast(err.message || 'Error optimizing prompt', 'error');
+      if (requestId === requestSequence.current) {
+        toast(err.message || 'Error optimizing prompt', 'error');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   };
 
@@ -212,9 +222,9 @@ export const OptimizePage: React.FC<OptimizePageProps> = ({
                 className={`${fieldBaseClass} w-auto h-8 px-2.5 text-xs font-medium`}
               >
                 <option value="claude">Claude (Anthropic)</option>
-                <option value="chatgpt">ChatGPT / GPT-4o</option>
-                <option value="gemini">Gemini 3.8 Flash</option>
-                <option value="deepseek">DeepSeek (V3 / R1)</option>
+                <option value="chatgpt">OpenAI GPT-6.2 Astra</option>
+                <option value="gemini">Gemini 4 Carbon</option>
+                <option value="deepseek">DeepSeek V4 Pro</option>
                 <option value="all">Universal (All Models)</option>
               </select>
 

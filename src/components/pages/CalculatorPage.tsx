@@ -29,10 +29,10 @@ export const CalculatorPage: React.FC = () => {
             onChange={e => setModel(e.target.value as AIModel)}
             className={`${fieldBaseClass} w-auto h-9 px-3 text-xs font-medium`}
           >
-            <option value="claude">Claude 3.7 Sonnet</option>
-            <option value="chatgpt">ChatGPT (GPT-4o)</option>
-            <option value="gemini">Gemini 3.8 Flash</option>
-            <option value="deepseek">DeepSeek V3 / R1</option>
+            <option value="claude">Claude Fable 5.2</option>
+            <option value="chatgpt">GPT-6.2 Astra</option>
+            <option value="gemini">Gemini 4 Carbon</option>
+            <option value="deepseek">DeepSeek V4 Pro</option>
           </select>
         }
       />
