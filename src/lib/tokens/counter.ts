@@ -1,4 +1,4 @@
-import { AIModel, TokenCountResult } from '../../types/index.ts';
+import type { AIModel, TokenCountResult } from '../../types/index.ts';
 import { MODEL_PRICING } from '../pricing/models.ts';
 
 export interface TokenCounter {

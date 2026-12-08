@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Copy, Check, ArrowRight } from 'lucide-react';
 import { AIModel } from '../../types/index.ts';
 import { useToast } from '../ui/Toast.tsx';
@@ -35,6 +35,7 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({ onSendToOptimizer })
   const [reasoning, setReasoning] = useState<string[]>([]);
   const [tokens, setTokens] = useState<number>(0);
   const [copied, setCopied] = useState(false);
+  const requestSequence = useRef(0);
 
   const handleGenerate = async () => {
     if (!task.trim()) {
@@ -42,33 +43,44 @@ export const GeneratePage: React.FC<GeneratePageProps> = ({ onSendToOptimizer })
       return;
     }
 
+    const requestId = ++requestSequence.current;
+    const submittedTask = task;
+    const submittedContext = context;
     setLoading(true);
+    setGeneratedPrompt(null);
+    setReasoning([]);
+    setTokens(0);
     try {
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
-          task,
-          context,
+          task: submittedTask,
+          context: submittedContext,
           desiredOutput,
           targetModel,
           tokenPriority,
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json() as any;
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to generate prompt');
       }
 
-      setGeneratedPrompt(data.data.prompt);
-      setReasoning(data.data.reasoning || []);
-      setTokens(data.data.tokens || 45);
-      toast('Prompt generated');
+      if (requestId === requestSequence.current) {
+        setGeneratedPrompt(data.data.prompt);
+        setReasoning(data.data.reasoning || []);
+        setTokens(data.data.tokens || 45);
+        toast('Prompt generated');
+      }
     } catch (err: any) {
-      toast(err.message || 'Error generating prompt', 'error');
+      if (requestId === requestSequence.current) {
+        toast(err.message || 'Error generating prompt', 'error');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current) setLoading(false);
     }
   };
 

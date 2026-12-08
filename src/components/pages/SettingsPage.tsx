@@ -22,13 +22,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ themePreference, onC
 
   useEffect(() => {
     fetch('/api/settings')
-      .then(r => r.json())
+      .then(r => r.json() as Promise<{ success: boolean; data: { defaultModel?: AIModel; defaultMode?: OptimizationMode; autoSaveHistory?: boolean; hasGeminiApiKey?: boolean; hasAIProviderKey?: boolean } }>)
       .then(d => {
         if (d.success) {
           setDefaultModel(d.data.defaultModel || 'claude');
           setDefaultMode(d.data.defaultMode || 'balanced');
           setAutoSave(d.data.autoSaveHistory ?? true);
-          setIsAiAvailable(!!d.data.hasGeminiApiKey);
+          setIsAiAvailable(d.data.hasAIProviderKey ?? !!d.data.hasGeminiApiKey);
         }
       })
       .catch(console.error);
@@ -186,10 +186,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ themePreference, onC
                 onChange={e => setDefaultModel(e.target.value as AIModel)}
                 className={`${fieldBaseClass} h-9 px-3 text-xs font-medium`}
               >
-                <option value="claude">Anthropic Claude (3.7 Sonnet)</option>
-                <option value="chatgpt">OpenAI ChatGPT (GPT-4o)</option>
-                <option value="gemini">Google Gemini (2.5 Flash)</option>
-                <option value="deepseek">DeepSeek (V3 / R1)</option>
+                <option value="claude">Anthropic Claude Fable 5.2</option>
+                <option value="chatgpt">OpenAI GPT-6.2 Astra</option>
+                <option value="gemini">Google Gemini 4 Carbon</option>
+                <option value="deepseek">DeepSeek V4 Pro</option>
                 <option value="all">Universal (All Models)</option>
               </select>
             </div>

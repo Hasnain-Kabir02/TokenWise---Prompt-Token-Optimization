@@ -44,7 +44,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onSelectTab, onLoadPromptInO
       optimizedTokens: 421,
       savedPercent: '50.0%',
       dollarsSavedPer10k: '$12.63',
-      model: 'Claude 3.7 Sonnet',
+      model: 'Claude Fable 5.2',
       original: `You are a highly experienced professional marketing strategist with many years of experience helping businesses develop effective marketing strategies. I would like you to carefully analyze the following product and help me create a comprehensive but concise marketing strategy. Please make sure that your response is well structured, easy to understand, and does not contain unnecessary information. Please provide the target audience, value proposition, three marketing channels, three potential weaknesses, and three recommendations.`,
       optimized: `Act as a marketing strategist.
 
@@ -64,7 +64,7 @@ Keep the response concise and structured.`,
       optimizedTokens: 218,
       savedPercent: '58.1%',
       dollarsSavedPer10k: '$7.55',
-      model: 'DeepSeek V3',
+      model: 'DeepSeek V4 Pro',
       original: `You are a senior full-stack software engineer who has deep expertise in React and TypeScript. Could you please take a look at the code below and help me refactor it? Make sure to eliminate any performance bugs, avoid unnecessary rerenders, check that types are safe, and do not include verbose explanations. Just show the code.`,
       optimized: `Act as a senior software engineer.
 
@@ -80,7 +80,7 @@ Refactor the React/TypeScript code:
       optimizedTokens: 384,
       savedPercent: '60.0%',
       dollarsSavedPer10k: '$14.40',
-      model: 'ChatGPT 4o',
+      model: 'GPT-6.2 Astra',
       original: `I would really appreciate if you could synthesize the following academic research study. Please read it thoroughly and carefully summarize the central thesis, describe the experimental methodology used by the authors, detail the statistical findings with exact p-values, and list the potential limitations. Do not be conversational.`,
       optimized: `Synthesize the study:
 - Core thesis
@@ -176,21 +176,21 @@ Factual only. Use markdown bullet points.`,
   const models = [
     {
       name: 'Anthropic Claude',
-      edition: '3.7 Sonnet · Opus',
+      edition: 'Claude Fable 5.2',
       summary:
         'Direct imperatives and explicit XML section boundaries without conversational preambles.',
       points: ['XML tag delineation', 'Clear negative constraints', 'Long-context structure'],
     },
     {
       name: 'OpenAI ChatGPT',
-      edition: 'GPT-4o · o3-mini',
+      edition: 'GPT-6.2 Astra',
       summary:
         'Compact bulleted requirements and unambiguous output contracts with filler stripped out.',
       points: ['Explicit task framing', 'Strict output schemas', 'Zero narrative padding'],
     },
     {
       name: 'Google Gemini',
-      edition: '2.5 Flash · 1.5 Pro',
+      edition: 'Gemini 4 Carbon',
       summary:
         'Low-overhead structured context formatting built for fast multi-turn processing and JSON output.',
       points: ['Dense context blocks', 'Clean section headers', 'Minimal token overhead'],

@@ -1,4 +1,4 @@
-import { AIModel } from '../../types/index.ts';
+import type { AIModel } from '../../types/index.ts';
 
 export interface ModelPricingConfig {
   id: AIModel;
@@ -19,13 +19,13 @@ export interface ModelPricingConfig {
 export const MODEL_PRICING: Record<AIModel, ModelPricingConfig> = {
   claude: {
     id: 'claude',
-    displayName: 'Claude 3.7 Sonnet',
+    displayName: 'Claude Fable 5.2',
     provider: 'Anthropic',
-    modelIdentifier: 'claude-3-7-sonnet-20250219',
-    contextWindow: 200000,
-    inputPricePerMillion: 3.00,
-    outputPricePerMillion: 15.00,
-    cachedInputPricePerMillion: 0.30,
+    modelIdentifier: 'claude-fable-5-2',
+    contextWindow: 1000000,
+    inputPricePerMillion: 8.00,
+    outputPricePerMillion: 40.00,
+    cachedInputPricePerMillion: 0.20,
     tokensPerCharApprox: 0.26, // ~3.8 chars per token
     badgeColor: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
     description: 'Anthropic Claude excels with structured markdown, direct instructions, and clean contextual XML tags.',
@@ -34,13 +34,13 @@ export const MODEL_PRICING: Record<AIModel, ModelPricingConfig> = {
   },
   chatgpt: {
     id: 'chatgpt',
-    displayName: 'ChatGPT (GPT-4o)',
+    displayName: 'GPT-6.2 Astra',
     provider: 'OpenAI',
-    modelIdentifier: 'gpt-4o',
-    contextWindow: 128000,
-    inputPricePerMillion: 2.50,
-    outputPricePerMillion: 10.00,
-    cachedInputPricePerMillion: 1.25,
+    modelIdentifier: 'gpt-6.2-astra',
+    contextWindow: 1050000,
+    inputPricePerMillion: 8.00,
+    outputPricePerMillion: 40.00,
+    cachedInputPricePerMillion: 0.40,
     tokensPerCharApprox: 0.27, // ~3.7 chars per token
     badgeColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
     description: 'OpenAI models benefit from explicit task framing, bullet-point constraints, and strict output contracts.',
@@ -49,28 +49,27 @@ export const MODEL_PRICING: Record<AIModel, ModelPricingConfig> = {
   },
   gemini: {
     id: 'gemini',
-    displayName: 'Gemini 2.5 Flash',
+    displayName: 'Gemini 4 Carbon',
     provider: 'Google',
-    modelIdentifier: 'gemini-2.5-flash',
-    contextWindow: 1000000,
-    inputPricePerMillion: 0.15,
-    outputPricePerMillion: 0.60,
-    cachedInputPricePerMillion: 0.0375,
+    modelIdentifier: 'gemini-4-carbon',
+    contextWindow: 1048576,
+    inputPricePerMillion: 4.00,
+    outputPricePerMillion: 20.00,
     tokensPerCharApprox: 0.25, // ~4 chars per token
     badgeColor: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
     description: 'Google Gemini provides massive 1M context windows, performing best with token-aware structured context and clean JSON output schemas.',
-    strengths: ['1M+ context window', 'High multimodal throughput', 'Low cost latency'],
+    strengths: ['1M+ context window', 'Frontier reasoning', 'Structured outputs'],
     optimizationFocus: 'Token-aware context compression, structured schemas, direct instructions'
   },
   deepseek: {
     id: 'deepseek',
-    displayName: 'DeepSeek V3 / R1',
+    displayName: 'DeepSeek V4 Pro',
     provider: 'DeepSeek',
-    modelIdentifier: 'deepseek-chat',
-    contextWindow: 64000,
-    inputPricePerMillion: 0.27,
-    outputPricePerMillion: 1.10,
-    cachedInputPricePerMillion: 0.07,
+    modelIdentifier: 'deepseek-v4-pro',
+    contextWindow: 1000000,
+    inputPricePerMillion: 1.32,
+    outputPricePerMillion: 3.96,
+    cachedInputPricePerMillion: 0.044,
     tokensPerCharApprox: 0.29, // slightly higher token density
     badgeColor: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20',
     description: 'DeepSeek optimizes heavily for prefix caching; re-using stable prompt prefixes creates up to 90% cost savings.',

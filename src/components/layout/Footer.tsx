@@ -109,10 +109,10 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, compact = false }) 
               Supported Models
             </h4>
             <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
-              <li>Anthropic Claude (3.7 Sonnet, Opus)</li>
-              <li>OpenAI ChatGPT (GPT-4o, o3-mini)</li>
-              <li>Google Gemini (2.5 Flash, 1.5 Pro)</li>
-              <li>DeepSeek (V3, R1)</li>
+              <li>Anthropic Claude Fable 5.2</li>
+              <li>OpenAI GPT-6.2 Astra</li>
+              <li>Google Gemini 4 Carbon</li>
+              <li>DeepSeek V4 Pro</li>
             </ul>
           </div>
         </div>

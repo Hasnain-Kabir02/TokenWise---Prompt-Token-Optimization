@@ -96,7 +96,7 @@ User: Next task is to write the GitHub OAuth callback controller and state verif
         body: JSON.stringify(body),
       });
 
-      const data = await res.json();
+      const data = await res.json() as any;
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to compress');
       }
